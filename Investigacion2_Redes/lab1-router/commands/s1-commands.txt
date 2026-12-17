@@ -1,0 +1,12 @@
+table_add ingreso_router.tabla_rutas reenviar 10.0.1.0/24 => 00:00:00:00:01:01 1
+table_add ingreso_router.tabla_rutas reenviar 10.0.2.0/24 => 00:00:00:00:02:02 2
+table_add ingreso_router.tabla_rutas reenviar 10.0.3.0/24 => 00:aa:00:02:00:02 3
+table_add ingreso_router.tabla_rutas reenviar 10.0.4.0/24 => 00:aa:00:03:00:02 4
+table_add salida_router.tabla_mac_origen poner_mac_origen 1 => 00:aa:00:01:00:01
+table_add salida_router.tabla_mac_origen poner_mac_origen 2 => 00:aa:00:01:00:02
+table_add salida_router.tabla_mac_origen poner_mac_origen 3 => 00:aa:00:01:00:03
+table_add salida_router.tabla_mac_origen poner_mac_origen 4 => 00:aa:00:01:00:04
+table_add ingreso_router.tabla_ip_router generar_tiempo_excedido 1 => 10.0.1.254
+table_add ingreso_router.tabla_ip_router generar_tiempo_excedido 2 => 10.0.2.254
+table_add ingreso_router.tabla_ip_router generar_tiempo_excedido 3 => 10.0.12.1
+table_add ingreso_router.tabla_ip_router generar_tiempo_excedido 4 => 10.0.13.1

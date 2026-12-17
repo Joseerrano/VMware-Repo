@@ -1,0 +1,11 @@
+# s1: puertos 1=h1, 2=h2, 3=h3, 4=h4. 
+# Solo reenvío. Entradas de flow_stats y el umbral los instala controller.py
+table_set_default ingreso.ipv4_lpm ingreso.drop
+table_add ingreso.ipv4_lpm ingreso.ipv4_forward 10.0.1.0/24 => 00:00:00:00:01:01 1
+table_add ingreso.ipv4_lpm ingreso.ipv4_forward 10.0.2.0/24 => 00:00:00:00:02:02 2
+table_add ingreso.ipv4_lpm ingreso.ipv4_forward 10.0.3.0/24 => 00:00:00:00:03:03 3
+table_add ingreso.ipv4_lpm ingreso.ipv4_forward 10.0.4.0/24 => 00:00:00:00:04:04 4
+table_add egreso.src_mac egreso.set_src_mac 1 => 00:aa:00:01:00:01
+table_add egreso.src_mac egreso.set_src_mac 2 => 00:aa:00:01:00:02
+table_add egreso.src_mac egreso.set_src_mac 3 => 00:aa:00:01:00:03
+table_add egreso.src_mac egreso.set_src_mac 4 => 00:aa:00:01:00:04
