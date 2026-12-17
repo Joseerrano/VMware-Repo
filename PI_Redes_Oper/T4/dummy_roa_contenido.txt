@@ -1,0 +1,10 @@
+Archivo Dummy - Ruta de Autorización de Origen (ROA)
+
+ROA_ID: roa-000-ejemplo
+AS_ID: AS6767
+fecha_lanzamiento: 2026-10-12T00:00:00Z
+fecha_vencimiento: 2026-10-13T00:00:00Z
+
+prefix: 1.1.1.0/24 max_largo: 24
+prefix: 192.0.2.0/24 max_largo: 24
+prefix: 198.51.100.0/24 max_largo: 26

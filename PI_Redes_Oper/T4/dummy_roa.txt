@@ -1,0 +1,23 @@
+Archivo Dummy - Ruta de Autorización de Origen (ROA)
+
+ROA_ID: roa-000-ejemplo
+AS_ID: AS6767
+fecha_lanzamiento: 2026-10-12T00:00:00Z
+fecha_vencimiento: 2026-10-13T00:00:00Z
+
+prefix: 1.1.1.0/24 max_largo: 24
+prefix: 192.0.2.0/24 max_largo: 24
+prefix: 198.51.100.0/24 max_largo: 26
+]633;E;echo "=== Inicia firma ===";06992a0d-8622-4e68-92a6-3133acdf4dfa]633;C=== Inicia firma ===
+YvQ/0L5CtokYmrLlztEqEju5RdxhoGmjMpCjgTE1JzuT+N/nDrAZnWC5Gbu/QhZB
+3T7MSzEGEWV+8/T74qOzI69yHcXF33mkZscwYE4HR9BVv4NLrSaUhff/Fg7elLcG
+9K70rk0BEB4yECa+ce5Uq6H14+MudTe+ji3aKJ+p3nZGtWzWjxz/Nvx7B+lAQRiB
+vkSX5GRPmzMHYKL7BWMWFMMUwreMvGOVnySdSE6j/SHAnTZrmYBo9FIXn2W6PQWJ
+sDV5gUF1mTQLd4E4q5l728aMKhrJc6ApwB4Osaos2QjtpFAwNdCnxpbOYxNpCA41
+8ofrE+H4dPTo6iVnS5Sk6V8Ek512iYHn3Er5J8P/62h/tMSt7TlBD/F4Y9275JPY
+woXwNGjqc8jr9fLMO09CfzbfDPrwTuc5D3DJTQqi99KIV80TMputczsiDmv9hWAC
+MazhyCzHy/erXxhFO7ieH3MPjiQk6wYvsSsNRd1MQq02CreO4J43LEsuSaxzzeYK
+oCmzOTy30V0sMIAIeHOzU3Htc2R+YsrKubuCwxNvxsoqSq7JAv4YkaYqc6OAy3b/
+3vBocSw5yMfiyqpteGXAyVNxVthv7gxoeGploWgXk38fDwuJvQ0v2kHM9UXomK+A
+72U0t1bWpp1UHLKU5igMJtCp/t7tnRD1ICjVlMoHva0=
+=== Termina firma ===

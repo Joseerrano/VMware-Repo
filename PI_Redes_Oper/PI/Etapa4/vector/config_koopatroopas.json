@@ -1,0 +1,23 @@
+{
+  "mi_id": 2,
+  "nombre": "Koopatroopas",
+  "puerto_tcp": 5005,
+  "red_local": "172.16.20.0/24",
+  "servidor_local": "172.16.20.101",
+  "puerto_local": 5005,
+  "intervalo_announce_seg": 30,
+  "tolerancia_silencio_seg": 90,
+  "ttl_inicial": 8,
+
+  "repositorio": {
+    "ip": "172.16.20.10",
+    "id": "ENR-2",
+    "truststore": "../certificados/trusted-roots.pem"
+  },
+
+  "vecinos": {
+    "1": { "equipo": "Pirateados",      "ip": "172.30.12.1", "puerto": 5005, "costo": 2 },
+    "4": { "equipo": "4bits",           "ip": "172.30.24.2", "puerto": 5005, "costo": 5 },
+    "5": { "equipo": "Pi de Frambuesa", "ip": "172.30.25.2", "puerto": 5005, "costo": 2 }
+  }
+}
