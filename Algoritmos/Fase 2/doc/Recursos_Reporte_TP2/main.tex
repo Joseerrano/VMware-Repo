@@ -1,0 +1,558 @@
+%% Credits
+%% Author: Prof. Arturo Camacho, Universidad de Costa Rica
+%% 
+%% Modified by: Prof. Allan Berrocal, Universidad de Costa Rica
+%% 
+\documentclass[twocolumn,english,spanish,journal]{IEEEtran}
+\usepackage{newtxmath}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\synctex=-1
+\usepackage{babel}
+\addto\shorthandsspanish{\spanishdeactivate{~<>}}
+
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{calc}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{parskip}
+\usepackage[unicode=true,pdfusetitle,
+ bookmarks=true,bookmarksnumbered=false,bookmarksopen=false,
+ breaklinks=false,pdfborder={0 0 1},backref=false,colorlinks=false]
+ {hyperref}
+
+\makeatletter
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% LyX specific LaTeX commands.
+%% Because html converters don't know tabularnewline
+\providecommand{\tabularnewline}{\\}
+\floatstyle{ruled}
+\newfloat{algorithm}{tbp}{loa}
+\providecommand{\algorithmname}{Algoritmo}
+\floatname{algorithm}{\protect\algorithmname}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Textclass specific LaTeX commands.
+ % protect \markboth against an old bug reintroduced in babel >= 3.8g
+ \let\oldforeign@language\foreign@language
+ \DeclareRobustCommand{\foreign@language}[1]{%
+   \lowercase{\oldforeign@language{#1}}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% User specified LaTeX commands.
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfkeys{/pgf/number format/.cd, set thousands separator=\,}
+
+\makeatother
+
+\usepackage{listings}
+\lstset{language=C++}
+\newcommand*\lstinputpath[1]{\lstset{inputpath=#1}}
+\lstinputpath{./codeFiles/}
+
+
+\usepackage{graphics}
+\graphicspath{ {./imgs/} }
+
+\setlength{\parindent}{2em}
+
+\addto\captionsenglish{\renewcommand{\algorithmname}{Algorithm}}
+\addto\captionsenglish{\renewcommand{\lstlistingname}{Listing}}
+\addto\captionsspanish{\renewcommand{\algorithmname}{Algoritmo}}
+\addto\captionsspanish{\renewcommand{\lstlistingname}{Listado de código}}
+\renewcommand{\lstlistingname}{Listado de código}
+
+\usepackage{multirow}
+\pgfplotsset{compat=1.18}
+\begin{document}
+
+\title{Evaluación de Desempeño de Estructuras de Datos Fundamentales: Listas, Árboles Binarios, Árboles Rojinegros y Tablas Hash }
+
+\author{
+    José Andrés Serrano Chavarría (C4J967) - JOSE.SERRANOCHAVARRIA@ucr.ac.cr \\
+    \and
+    Daniel Rodriguez Ruiz (C4J199) - DANIEL.RODRIGUEZRUIZ@ucr.ac.cr
+}
+
+\selectlanguage{Spanish}%
+
+\markboth{CI-0116 Análisis de Algoritmos y Estructuras de Datos - I-2026}{}
+\maketitle
+\selectlanguage{spanish}%
+
+%% El abstract debe tener entre 150 y 250 palabras aproximadamente. Debe ser un solo párrafo. 
+
+\begin{abstract}
+Las estructuras de datos determinan de manera directa el tiempo de ejecución de las operaciones que son dependientes de ellas, comprender su funcionamiento interno y características particulares brinda las herramientas necesarias para seleccionar la alternativa más adecuada según sea el problema a resolver. 
+
+En este trabajo se implementaron y evaluaron cinco estructuras de datos: lista simplemente enlazada (LSE), árbol de búsqueda binaria (ABB), árbol rojinegro (ARN), tabla de dispersión por encadenamiento (TDE) y tabla de dispersión por direccionamiento abierto (TDDA). Sobre cada estructura se midió el tiempo de ejecución de las operaciones de inserción, búsqueda y eliminación con $n = 1 \,000\,000$  de llaves enteras, bajo dos escenarios: inserción de llaves aleatorias e inserción de llaves en orden ascendente. Cada experimento se repitió tres veces y se reporta el promedio de las corridas válidas.
+
+
+\end{abstract}
+
+\renewcommand\IEEEkeywordsname{Palabras clave}
+\begin{IEEEkeywords}
+estructuras de datos, listas enlazadas, árboles binarios de búsqueda, árboles rojinegros, tablas de dispersión, complejidad.
+\end{IEEEkeywords}
+
+\section{Introducción}
+Las estructuras de datos corresponden a una herramienta fundamental en el diseño de software ya que definen la forma en la que la información va a ser organizada y almacenada en el programa. Cormen et al. (2022) explica que son mecanismos clave para modificar y acceder a la información \cite{Cormen:2022}.
+
+Skiena (2020) señala que el máximo aprovechamiento de una estructura de datos resulta en diseñar el programa en torno a ella desde etapas tempranas del desarrollo \cite{Skiena:2020}. En este mismo contexto, para poder elegir qué estructura conviene más según el desafío al que se está enfrentando es necesario contar con mediciones experimentales que posibiliten contrastar el comportamiento observado con las complejidades reportadas en la teoría encontrada en la literatura.
+
+Para los fines de esta investigación, se evalúa cinco estructuras de datos muy conocidas: Lista simplemente enlazada, árbol de búsqueda binaria, árbol rojinegro y tablas de dispersión (por encadenamiento y por direccionamiento abierto).
+
+El objetivo de este trabajo es medir el tiempo de ejecución de las operaciones de inserción, eliminación y búsqueda para cada estructura, la entrada será insertada tanto con datos de forma aleatoria como en orden ascendente con la intención de contrastar los resultados obtenidos con las complejidades teóricas específicas de cada estructura y operación realizada. 
+
+\section{Metodología}
+\subsection{Entorno de desarrollo }
+    La implementación de las estructuras de datos con sus algoritmos asociados se realizó por medio del pseudocódigo descrito por Cormen et al. (2022)  \cite{Cormen:2022}, fue implementado en el lenguaje de programación de alto nivel C++ (versión del compilador \texttt{g++} 13.3.0) sobre la distribución de linux Ubuntu 24.04 LTS.
+    
+Para reducir fluctuaciones en la frecuencia de la CPU se configuró el sistema en modo \textit{performance},  encargado de priorizar la estabilidad de procesamiento en las ejecuciones.
+
+\subsection{Escenarios de prueba}
+Cada estructura de datos fue evaluada de forma independiente bajo dos escenarios de inserción distintos:
+\begin{itemize}  
+    \item \textbf{Inserción aleatoria:} se cargaron en la estructura vacía $n = 1\,000\,000$ nodos cuyas llaves consistieron en enteros de 64 bits sin signo, distribuidos de forma pseudoaleatoria en el rango absoluto $[0, 2^{64})$.
+    \item \textbf{Inserción ordenada:} se introdujeron en la estructura vacía $n = 1\,000\,000$ nodos cuyas llaves enteras de 64 bits sin signo fueron seleccionadas en el mismo rango $[0, 2^{64})$, pero garantizando una secuencia estrictamente incremental de la forma $v_0 < v_1 < v_2 < \dots < v_{n-1}$.
+\end{itemize}
+En ambos escenarios experimentales el valor de las llaves resulta único, dado que los algoritmos de inserción de las estructuras de datos implementadas no admiten elementos duplicados.
+
+\subsection{Estructuras de datos implementadas}
+En total este proyecto pone a prueba 6 estructuras de datos que remontan su pseudocódigo en el propuesto por Cormen et al. \cite{Cormen:2022}: Dos listas enlazadas, dos árboles binarios y dos tablas de dispersión explicadas a continuación:
+\begin{itemize}  
+    \item \textbf{Lista Simplemente Enlazada (LSE):} Compuesta de nodos que contienen un puntero a su siguiente elemento.
+    \item \textbf{Lista Doblemente Enlazada (LDE):} Compuesta de nodos que contienen un puntero a su siguiente y anterior elemento, además esta estructura es la auxiliar a las distintas casillas (slots) de la Tabla de Dispersión con Encadenamiento (TDE).
+    \item \textbf{Árbol Binario de Búsqueda (ABB):} Estructura no balanceada (La cantidad de nodos \textit{n} puede llegar a convertirse en la altura del árbol \textit{h}) Esta contiene nodos con tres punteros distintos: Padre, izquierda, derecha; además de mantener la propiedad fundamental de un árbol binario el cual es que los elementos a la izquierda de este (puntero izquierdo) son menores al nodo y viceversa con el nodo derecho.
+    \item \textbf{Árbol Rojinegro (ARN):} Estructura balanceada (La cantidad de nodos \textit{n} pueden influir en la altura \textit{h} del árbol como $O(logn)$) que implementa la noción de color y rotaciones constantes en los nodos para así poder lograr un árbol de crecimiento y escalabilidad estable en su tamaño. 
+    \item \textbf{Tabla de Dispersión con Encadenamiento (TDE):} Esta utiliza una función de multiplicación y corrimiento para la ubicación de las llaves a través de las casillas de la tabla: \[h(k) = \left( (k \cdot a) \bmod 2^{64} \right) \gg 44\] 
+    \textit{k} es la llave o elemento específico y \textit{a} = 62537. Cada casilla de la tabla contiene una lista doblemente enlazada. Para el valor de \textit{a} se realizó una pequeña experimentación entre 4 valores aleatorios impares y 1 valor impar (648117) con teoría que respalda su aplicación en este tipo de tablas: \textit{7, 121, 62537, 648117 y 1048001}; estos valores impares rondan en el rango $\mathit{1 \leq a < m}$ y fueron elegidos para evaluar si existen o no ventajas en términos de tiempos de ejecución y colisiones, pero no se hallaron resultados o picos impactantes entre la escogencia de los 5, por ende se decidió utilizar el cuarto valor (648117) el cúal es la razón aúrea ($\phi$ = 0.6180339887) conocida por distribuir uniformemente los valores en el intervalo [0,1), y luego esta es multiplicada con el tamaño de la tabla para traducir el valor decimal al contexto de la tabla: \[a = \phi_\text{conjugado} = \lfloor \phi \cdot 2^{20} \rfloor = 648117\]
+    \item \textbf{Tabla de Dispersión con Direccionamiento Abierto (TDDA):} Esta utiliza una función de dispersión, dos funciones matemáticas complementarias a una última función que cambia respecto a las colisiones o intentos de inserción que han tenido las llaves respecto a su correcta colocación local en la tabla:
+    \begin{itemize}
+        \item \textbf{Función de Dispersión:} Utiliza el método de cuadrados medios (\textit{Middle-Squared Method}) en donde es calculado primeramente el cuadrado de la llave, a este se le suma la secuencuia Weyl (dado por sw = \textit{0xB5AD4ECEDA1CE2A9}), luego se extraen los 20 bits del centro por medio de un corrimiento a la derecha y finalmente se le aplica una máscara. \[\textit{dispersión(k)} = \text((k^{2} + sw)\ \texttt{>>}\ 20)\ \texttt{\&}\ 0xFFFFH\]
+        \item \textbf{Función Hash Nº 1:} Utiliza la función de dispersión junto con un módulo con el tamaño de la tabla, resultando en: \[h_1(k) = \mathrm{dispersi\acute{o}n}(k) \bmod 2^{20}\]
+        \item \textbf{Función Hash Nº 2:}  Utiliza la función de dispersión, le suma 1, hace un módulo con el tamaño - 1 de la tabla y finalmente hace un \textit{or} a nivel de bits para que el resultado siempre sea un número impar. \[h_2(k) = (1 + \mathrm{dispersi\acute{o}n}(k) \bmod (2^{20} - 1)) | 1\]
+        \item \textbf{Función Doble Hashing:} Combina la Función Hash Nº 1 junto con la Función Hash Nº 2, multiplicando a esta última el número de intentos o colisiones sufridas (\textit{i}) para una determinada llave y como último paso hace un módulo respecto al tamaño de la tabla. \[Double Hash(k) = (h_1(k) + (i * h_2(k))) \bmod 2^{20}\]
+    \end{itemize}
+\end{itemize}
+
+Como información adicional a las Tablas de Dispersión, estas utilizan $2^{20}$ casillas cada una para el almacenamiento de las llaves o elementos, excediendo el número de valores a insertar en el experimento y así asegurando espacio para todos estos.
+
+\subsection{Operaciones a medir}
+Sobre cada estructura con los datos respectivamente insertados, se ejecutaron búsquedas y eliminaciones de $e = 100\,000$ llaves  seleccionadas de forma pseudoaleatoria en el rango $[0, 2^{64})$, incluyendo tanto casos en que la llave estaba presente como casos en que no lo estaba. El tiempo registrado corresponde a la duración total del conjunto de operaciones.
+
+
+
+
+El tiempo de ejecución fue medido con la biblioteca \texttt{<chrono>}, utilizando  (\texttt{steady\_clock}) \cite{iso2011cpp} para calcular en  milisegundos. 
+
+Para la evaluación del caso ordenado en el Árbol de Búsqueda Binaria (ABB), se identificó que la inserción secuencial transforma el árbol a una lista enlazada. Con el fin de evitar este comportamiento, se implementó un método denominado \verb|FastInsert|. Este algoritmo toma el conjunto de datos ordenados y, a través de un enfoque recursivo basado en la estrategia de divide y vencerás, selecciona sucesivamente los elementos centrales (medianas) para construir un árbol estrictamente balanceado de altura $\Theta(log n)$ antes de iniciar las mediciones de búsqueda y eliminación.
+
+Para tener un mayor control sobre la variabilidad de los datos, si el tiempo de duración máximo en una ejecución superaba 1.5 veces el tiempo mínimo para un mismo experimento, se descartó la ejecución de mayor duración y el proceso se debía repetir hasta obtener una corrida que no rompiera el criterio del 1.5.
+
+\section{Resultados}
+\label{sec:Resultados}
+
+\begin{table}[H]
+\captionsetup{justification=centering,font=footnotesize}
+\caption{Tabla de Tiempos Individuales y Promedio de Ejecución en Milisegundos de las Operaciones sobre Estructuras de Datos con $N = 1{,}000{,}000$ y 3 Ejecuciones Cada Una.}
+\label{tab:tiempos_fase2_correcto}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcrrrr}
+\toprule 
+ &  & \multicolumn{4}{c}{Tiempo (Milisegundos)}\tabularnewline
+\cmidrule{3-6} 
+ &  & \multicolumn{3}{c}{Ejecución} & \tabularnewline
+\cmidrule{3-5} 
+Estructura / Caso & Operación & 1 & 2 & 3  & Prom.\tabularnewline
+\midrule 
+
+Lista Enlazada (LSE) & Inserción & 791.666,594 & 793.413,734 & 792.747,521 & 792.609,283 \tabularnewline
+(Aleatorio) & Búsqueda & 114.495,680 & 115.130,422 & 115.301,373 & 114.975,825 \tabularnewline
+ & Eliminación & 119.502,808 & 119.660,000 & 119.980,998 & 119.714,602 \tabularnewline
+\cmidrule{2-6}
+Lista Enlazada (LSE) & Inserción & 792.772,492 & 798.031,051 & 798.835,204 & 796.546,249 \tabularnewline
+(Ordenado) & Búsqueda & 116.935,698 & 116.920,226 & 117.342,987 & 117.066,304 \tabularnewline
+ & Eliminación & 122.439,760 & 121.474,089 & 121.890,037 & 121.934,629 \tabularnewline
+\midrule
+
+Árbol Binario (ABB) & Inserción & 440,306 & 545,931 & 435,408 & 473,882 \tabularnewline
+(Aleatorio) & Búsqueda & 71,494 & 83,111 & 73,978 & 76,194 \tabularnewline
+ & Eliminación & 73,030 & 80,283 & 76,045 & 76,453 \tabularnewline
+\cmidrule{2-6}
+Árbol Binario (ABB) & Inserción & 103,450 & 101,044 & 103,360 & 102,618 \tabularnewline
+(Ordenado) & Búsqueda & 3.372.328,181 & 3.500.088,895 & 3.081.301,135 & 3.317.906,070 \tabularnewline
+ & Eliminación & 3.520.299,630 & 3.264.305,962 & 3.343.981,836 & 3.376.195,809 \tabularnewline
+\midrule
+
+Árbol Rojinegro (ARN) & Inserción & 631,172 & 564,763 & 598,363 & 598,099 \tabularnewline
+(Aleatorio) & Búsqueda & 83,388 & 72,183 & 73,026 & 76,199 \tabularnewline
+ & Eliminación & 78,385 & 75,885 & 77,682 & 77,317 \tabularnewline
+\cmidrule{2-6}
+Árbol Rojinegro (ARN) & Inserción & 184,308 & 170,030 & 175,086 & 176,475 \tabularnewline
+(Ordenado) & Búsqueda & 81,199 & 68,582 & 78,027 & 75,936 \tabularnewline
+ & Eliminación & 77,272 & 65,263 & 74,824 & 72,453 \tabularnewline
+\midrule
+
+Dispersión (TDE) & Inserción & 302,200 & 241,834 & 242,375 & 262,136 \tabularnewline
+(Aleatorio) & Búsqueda & 36,602 & 38,734 & 34,622 & 36,653 \tabularnewline
+ & Eliminación & 38,671 & 42,748 & 34,519 & 38,646 \tabularnewline
+\cmidrule{2-6}
+Dispersión (TDE) & Inserción & 286,449 & 243,936 & 280,031 & 270,139 \tabularnewline
+(Ordenado) & Búsqueda & 36,179 & 35,202 & 34,246 & 35,209 \tabularnewline
+ & Eliminación & 36,694 & 37,159 & 49,290 & 41,048 \tabularnewline
+\midrule
+
+Dispersión (TDDA) & Inserción & 82,874 & 80,925 & 83,676 & 82,492 \tabularnewline
+(Aleatorio) & Búsqueda & 52,649 & 46,966 & 43,562 & 47,726 \tabularnewline
+ & Eliminación & 47,203 & 40,901 & 41,340 & 43,148 \tabularnewline
+\cmidrule{2-6}
+Dispersión (TDDA) & Inserción & 88,467 & 84,238 & 83,288 & 85,331 \tabularnewline
+(Ordenado) & Búsqueda & 52,236 & 47,785 & 43,991 & 48,004 \tabularnewline
+ & Eliminación & 43,595 & 40,918 & 39,544 & 41,352 \tabularnewline
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+El cuadro ~\ref{tab:tiempos_fase2_correcto} contiene los tiempos de ejecución resultantes de las cinco estructuras de datos en las que se concentra el presente estudio. Cada estructura fue probada bajo dos escenarios de inserción (con datos aleatorios y ordenados) y tres operaciones (inserción, búsqueda y eliminación), con $n = 1\,000\,000$ llaves enteras de 64 bits sin signo y $e = 100\,000$ nodos por buscar y eliminar. Los valores son expresados en milisegundos para cada ejecución, además se obtiene el valor promedio de estas ejecuciones válidas basadas en el criterio de no sobrepasar el factor 1.5 (todos los tiempos de ejecución se mantienen dentro de un rango aceptable en el cual ninguno supera el x1.5 del tiempo mínimo en cada operación para las 3 ejecuciones).
+
+En las siguientes tres sub-secciones, se señalará con los datos explícitos todos los tiempos de duración promedio para cada operación, comenzando las distintas sub-secciones de manera ordenada con el mayor tiempo de la operación hasta llegar al menor tiempo registrado.
+
+\subsection{Tiempos de Inserción}
+
+En lo que respecta a los resultados explícitos del experimento, para la operación de inserción hubieron 4 estructuras que acumularon el mayor tiempo promedio en comparación a las 10 inserciones hechas: la Lista Simplemente Enlazada (L.S.E.) tuvo en promedio los tiempos más lentos con $792\,609,283$ ms y $796\,546,249$ ms en ambos tipos de inserciones, posterior a este está el Árbol Rojinegro (A.R.N.) con un tiempo de $598,099$ ms para la inserción con datos aleatorios y el Árbol Binario de Búsqueda (A.B.B.) con un tiempo promedio de $473,882$ ms.
+
+Excluyendo a estas estructuras, los restantes 6 tiempos en promedio de duración para la inserción se mantuvieron con números mucho más bajos: la tablas de Dispersión con Encadenamiento (T.D.E.) acumuló 270,139 ms para datos ordenados y 262,136 ms para datos aleatorios, posteriormente está el A.R.N. con datos ordenados recolectando un tiempo de 176,475 ms, luego el A.B.B. con inserción de elementos ordenados con un tiempo promedio de 102,618 ms y finalmente la Tabla de Dispersión de Direccionamiento Abierto (T.D.D.A.) para ambas inserciones, este es el que menos duración de tiempo acumuló con tiempos promedio de 82,492 ms y 85,331 ms para datos aleatorios y ordenados respectivamente.
+
+En la figura~\ref{fig:Inserciones} se presenta un gráfico que introduce en general al tema de las inserciones para poder comenzar a comprender desde esta primera operación cuál estructura de datos comienza a presentar resultados más rápidos y lentos en comparación a las demás.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/Inserciones.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Tiempos de Inserción en milisegundos de todas las estructuras para datos aleatorios y ordenados}
+    \label{fig:Inserciones}
+\end{figure}
+
+\subsection{Tiempos de Búsqueda}
+
+El A.B.B. con datos ordenados es el que más duración acumuló en el experimento con un tiempo promedio de $3\,317\,906,070$ ms, seguidamente se encuentran las Listas Simplemente Enlazadas con tiempos promedios de $117\,066,304$ ms y $114\,975,825$ en inserciones ordenadas y aleatorias respectivamente.
+
+Las demás estructuras acumulan tiempos menores a los $100$ ms con el A.R.N. con un tiempo de 76,199 ms para datos aleatorios, el A.B.B. con un tiempo de 76,194 ms para datos aleatorios, el A.R.N. de nuevo pero ahora con 75,936 ms para datos ordenados, la T.D.D.A. con tiempos promedio de 48,004 ms y 47,726 ms para inserciones ordenadas y aleatorias respectivamente, concluyendo con la T.D.E. con unos tiempos de 36,653 ms en datos aleatorios y 35,209 ms en datos ordenados, siendo la Tabla de Dispersión con Encadenamiento la que obtuvo tiempos más cortos en esta sección.
+
+\subsection{Tiempos de Eliminación}
+
+El A.B.B. con datos ordenados es el que mayor tiempo acumuló en el experimento con un tiempo promedio de $3\,376\,195,809$ ms, seguidamente se encuentran las Listas Simplemente Enlazadas con tiempos promedios de $121\,934,629$ ms y $119\,714,602$ en inserciones ordenadas y aleatorias respectivamente.
+
+Las demás estructuras acumulan tiempos menores a los $100$ ms con el A.R.N. con un tiempo de 77,317 ms para datos aleatorios, el A.B.B. con un tiempo de 76,453 ms para datos aleatorios, el A.R.N. de nuevo pero ahora con 72,453 ms para datos ordenados, 
+luego la T.D.D.A. en inserción de valores aleatorios con 43,148 ms e inserción de valores ordenados con 41,352 ms, concluyendo con la T.D.E. con unos tiempos 41,048 ms en datos ordenados y 38,646 ms en datos aleatorios, siendo la Tabla de Dispersión con Encadenamiento la de menor duración para esta operación.
+
+Los gráficos a continuación muestran los resultados de manera explícita los resultados de cada estructura en las búsquedas e inserciones para tanto datos aleatorios como ordenados. 
+
+Las Figuras~\ref{fig:BusquedaLSE} y~\ref{fig:EliminacionLSE} grafican los resultados de las tres ejecuciones de las operaciones de búsqueda y eliminación para la Lista Simplemente Enlazada (L.S.E.). Para todas las ejecuciones, el tiempo de estas operaciones se mantuvo parecido con la particularidad de que al buscar y eliminar con datos ordenados se incrementa un poco más la duración que con datos aleatorios.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/BusquedaLSE.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Tiempos de búsqueda en milisegundos en la Lista Simplemente Enlazada para datos aleatorios y ordenados}
+    \label{fig:BusquedaLSE}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/EliminacionLSE.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Tiempos de eliminación en milisegundos en la Lista Simplemente Enlazada para datos aleatorios y ordenados}
+    \label{fig:EliminacionLSE}
+\end{figure}
+
+Las Figuras~\ref{fig:BusquedaABB} y~\ref{fig:EliminacionABB} grafican los resultados de las tres ejecuciones de las operaciones de búsqueda y eliminación para el Árbol Binario de Búsqueda (A.B.B.). Para todas las ejecuciones, el tiempo de estas operaciones muestra una desigualdad importante en la duración que sufren los datos aleatorios contra los datos ordenados, siendo estos últimos los más lentos en las operaciones dadas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/BusquedaABB.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Tiempos de búsqueda en milisegundos en el Árbol Binario de Búsqueda para datos aleatorios y ordenados}
+    \label{fig:BusquedaABB}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/EliminacionABB.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Tiempos de eliminación en milisegundos en el Árbol Binario de Búsqueda para datos aleatorios y ordenados}
+    \label{fig:EliminacionABB}
+\end{figure}
+
+Las Figuras~\ref{fig:BusquedaARN} y~\ref{fig:EliminacionARN} grafican los resultados de las tres ejecuciones de las operaciones de búsqueda y eliminación para el Árbol Rojinegro (A.R.N.). El tiempo de estas operaciones se mantuvieron similares pero con una pequeña predominancia de rápidez de los datos ordenados sobre los datos aleatorios (en 5 de 6 ejecuciones se observa este comportamiento).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/BusquedaARN.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Tiempos de búsqueda en milisegundos en el Árbol Rojinegro para datos aleatorios y ordenados}
+    \label{fig:BusquedaARN}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/EliminacionARN.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Tiempos de eliminación en milisegundos en el Árbol Rojinegro para datos aleatorios y ordenados}
+    \label{fig:EliminacionARN}
+\end{figure}
+
+Las Figuras~\ref{fig:BusquedaTDE} y~\ref{fig:EliminacionTDE} grafican los resultados de las tres ejecuciones de las operaciones de búsqueda y eliminación para la Tabla de Dispersión con Encadenamiento (T.D.E.). El tiempo de estas operaciones se mantuvieron similares, en la mayoría de ejecuciones (5 de 6) las operaciones con datos aleatorios tuvieron una duración mayor pero no inmensa sobre los datos ordenados, excepto en la ejecución N° 3 de la operación de eliminación con datos ordenados en donde el tiempo sobrepasó por apróxixamadamente 15 milisegundos a la misma operación con datos aleatorios; Esto señala un resultado anormal y existe la probabilidad de que haya sido un tema de rendimiento de la computadora en ese específico momento puesto que no existe evidencia (en base a los demás resultados del experimento) de que esto sea el comportamiento usual.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/BusquedaTDE.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Tiempos de búsqueda en milisegundos en la Tabla de Dispersión con Encadenamiento para datos aleatorios y ordenados}
+    \label{fig:BusquedaTDE}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/EliminacionTDE.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Tiempos de eliminación en milisegundos en la Tabla de Dispersión con Encadenamiento para datos aleatorios y ordenados}
+    \label{fig:EliminacionTDE}
+\end{figure}
+
+Las Figuras~\ref{fig:BusquedaTDDA} y~\ref{fig:EliminacionTDDA} grafican los resultados de las tres ejecuciones de las operaciones de búsqueda y eliminación para la Tabla de Dispersión con Direccionamiento Abierto (T.D.D.A.). Los resultados de ambas operaciones sufren diferencias leves entre la duración con datos aleatorios y ordenados, pero en 2 de 3 ejecuciones para la operación de búsqueda los datos ordenados tienen una duración mínimamente más larga, en contrastea a la operación de eliminación con datos aleatorios en donde estos son los que ganan en 2 de 3 ejecuciones en duración por una leve diferencia.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/BusquedaTDDA.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Tiempos de búsqueda en milisegundos en la Tabla de Dispersión con Direccionamiento Abierto para datos aleatorios y ordenados}
+    \label{fig:BusquedaTDDA}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/EliminacionTDDA.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Tiempos de eliminación en milisegundos en la Tabla de Dispersión con Direccionamiento Abierto para datos aleatorios y ordenados}
+    \label{fig:EliminacionTDDA}
+\end{figure}
+
+Las figuras~\ref{fig:TiemposGeneralesBusqueda} y~\ref{fig:TiemposGeneralesEliminacion} permiten cuantificar y entender visualmente la duración de cada estructura de datos en lo que respecta a las operaciones de Búsqueda y Eliminación en comparación a todas las estructuras de datos implementadas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/TiemposGeneralesBusqueda.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Comparación de tiempos de búsqueda en milisegundos de todas las estructuras de datos implementadas}
+    \label{fig:TiemposGeneralesBusqueda}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/TiemposGeneralesEliminacion.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Comparación de tiempos de eliminación en milisegundos de todas las estructuras de datos implementadas}
+    \label{fig:TiemposGeneralesEliminacion}
+\end{figure}
+
+\begin{table}[htbp]
+\captionsetup{justification=centering,font=footnotesize}
+\caption{Estadísticas de Colisiones para la Tabla de Dispersión con Encadenamiento (TDE) según la Ejecución.}
+\label{tab:colisiones_tde}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcrrrr}
+\toprule
+ & & \multicolumn{4}{c}{Cantidad / Estadísticas de Colisiones} \tabularnewline
+\cmidrule{3-6}
+Operación / Caso & Colisiones & Ejecución 1 & Ejecución 2 & Ejecución 3 & Prom.\tabularnewline
+\midrule
+\multirow{5}{*}{Inserción (Aleatorio)} & $\alpha = 0{,}25$ & 30.281 & 30.281 & 30.281 & 30.281 \tabularnewline
+ & $\alpha = 0{,}50$ & 111.815 & 111.815 & 111.815 & 111.815 \tabularnewline
+ & $\alpha = 0{,}75$ & 233.202 & 233.202 & 233.202 & 233.202 \tabularnewline
+ & $\alpha \approx 1$ & 355.520 & 355.520 & 355.520 & 355.520 \tabularnewline
+ & Promedio & 0,356 & 0,356 & 0,356 & 0,356 \tabularnewline
+\midrule
+\multirow{2}{*}{Búsqueda (Aleatorio)} & Total & 95127 & 95701 & 95622 & 95483,3 \tabularnewline
+ & Mínimo & 1 & 1 & 1 & 1 \tabularnewline
+ & Máximo & 8 & 8 & 7 & 7,6 \tabularnewline
+ & Promedio & 1,547 & 1,551 & 1,552 & 1,55 \tabularnewline
+ & Desv. Estándar & 0,785 & 0,793 & 0,796 & 0,7913 \tabularnewline
+\midrule
+\multirow{2}{*}{Eliminación (Aleatorio)} & Total & 95399 & 94977 & 94691 & 95112,3 \tabularnewline
+ & Mínimo & 1 & 1 & 1 & 1 \tabularnewline
+ & Máximo & 8 & 8 & 8 & 8 \tabularnewline
+ & Promedio & 1,554 & 1,551 & 1,547 & 1,5506 \tabularnewline
+ & Desv. Estándar & 0,796 & 0,786 & 0,788 & 0,79 \tabularnewline
+\midrule
+\midrule
+\multirow{5}{*}{Inserción (Ordenado)} & $\alpha = 0{,}25$ & 30.283 & 30.283 & 30.283 & 30.283 \tabularnewline
+ & $\alpha = 0{,}50$ & 111.659 & 111.659 & 111.659 & 111.659 \tabularnewline
+ & $\alpha = 0{,}75$ & 233.037 & 233.037 & 233.037 & 233.037 \tabularnewline
+ & $\alpha \approx 1$ & 355.144 & 355.144 & 355.144 & 355.144 \tabularnewline
+ & Promedio & 0,355 & 0,355 & 0,355 & 0,355 \tabularnewline
+\midrule
+\multirow{2}{*}{Búsqueda (Ordenado)} & Total & 94837 & 95272 & 95269 & 95126 \tabularnewline
+ & Mínimo & 1 & 1 & 1 & 1 \tabularnewline
+ & Máximo & 7 & 7 & 7 & 7 \tabularnewline
+ & Promedio & 1,547 & 1,550 & 1,546 & 1,5476 \tabularnewline
+ & Desv. Estándar & 0,787 & 0,788 & 0,786 & 0,787 \tabularnewline
+\midrule
+\multirow{2}{*}{Eliminación (Ordenado)} & Total & 95453 & 95172 & 95270 & 95298,3 \tabularnewline
+ & Mínimo & 1 & 1 & 1 & 1 \tabularnewline
+ & Máximo & 7 & 8 & 7 & 7,3 \tabularnewline
+ & Promedio & 1,550 & 1,546 & 1,544 & 1,546 \tabularnewline
+ & Desv. Estándar & 0,785 & 0,789 & 0,782 & 0,7853 \tabularnewline
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{table}[H]
+\captionsetup{justification=centering,font=footnotesize}
+\caption{Estadísticas de Colisiones para la Tabla de Dispersión con Direccionamiento Abierto (TDDA) según la Ejecución.}
+\label{tab:colisiones_tdda}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcrrrr}
+\toprule
+ & & \multicolumn{4}{c}{Cantidad / Estadísticas de Colisiones} \tabularnewline
+\cmidrule{3-6}
+Operación / Caso & Colisiones & Ejecución 1 & Ejecución 2 & Ejecución 3 & Prom.\tabularnewline
+\midrule
+\multirow{5}{*}{Inserción (Aleatorio)} & $\alpha = 0{,}25$ & 42.413 & 42.413 & 42.413 & 42.413 \tabularnewline
+ & $\alpha = 0{,}50$ & 229.418 & 229.418 & 229.418 & 229.418 \tabularnewline
+ & $\alpha = 0{,}75$ & 780.843 & 780.843 & 780.843 & 780.843 \tabularnewline
+ & $\alpha \approx 1$ (Total) & 2.571.791 & 2.571.791 & 2.571.791 & 2.571.791 \tabularnewline
+ & Mínimo & 1 & 1 & 1 & 1 \tabularnewline
+ & Máximo & 204 & 204 & 204 & 204 \tabularnewline
+ & Promedio & 5,395 & 5,395 & 5,395 & 5,395 \tabularnewline
+ & Desv. Estándar & 8,008 & 8,008 & 8,008 & 8,008 \tabularnewline
+\midrule
+\multirow{2}{*}{Búsqueda (Aleatorio)} & Total & 2.290.691 & 2.285.524 & 2.288.159 & 2.288.124,6 \tabularnewline
+ & Mínimo & 1 & 1 & 1 & 1 \tabularnewline
+ & Máximo & 241 & 285 & 297 & 274,3 \tabularnewline
+ & Promedio & 24,029 & 23,964 & 23,982 & 23.991,6 \tabularnewline
+ & Desv. Estándar & 23,035 & 23,018 & 23,012 & 23,022 \tabularnewline
+\midrule
+\multirow{2}{*}{Eliminación (Aleatorio)} & Total & 2.296.574 & 2.290.138 & 2.296.924 & 2.294.545,3 \tabularnewline
+ & Mínimo & 1 & 1 & 1 & 1 \tabularnewline
+ & Máximo & 247 & 286 & 247 & 260 \tabularnewline
+ & Promedio & 24,110 & 24,009 & 24,068 & 24,062 \tabularnewline
+ & Desv. Estándar & 23,166 & 23,019 & 23,047 & 23,077 \tabularnewline
+\midrule
+\midrule
+\multirow{5}{*}{Inserción (Ordenado)} & $\alpha = 0{,}25$ & 42.733 & 42.733 & 42.733 & 42.733 \tabularnewline
+ & $\alpha = 0{,}50$ & 231.116 & 231.116 & 231.116 & 231.116 \tabularnewline
+ & $\alpha = 0{,}75$ & 780.738 & 780.738 & 780.738 & 780.738 \tabularnewline
+ & $\alpha \approx 1$ (Total) & 2.579.321 & 2.579.321 & 2.579.321 & 2.579.321 \tabularnewline
+ & Mínimo & 1 & 1 & 1 & 1 \tabularnewline
+ & Máximo & 199 & 199 & 199 & 199 \tabularnewline
+ & Promedio & 5,408 & 5,408 & 5,408 & 5,408 \tabularnewline
+ & Desv. Estándar & 8,092 & 8,092 & 8,092 & 8,092 \tabularnewline
+\midrule
+\multirow{2}{*}{Búsqueda (Ordenado)} & Total & 2.304.683 & 2.299.428 & 2.288.244 & 2.297.451,6 \tabularnewline
+ & Mínimo & 1 & 1 & 1 & 1 \tabularnewline
+ & Máximo & 287 & 242 & 287 & 272 \tabularnewline
+ & Promedio & 24,176 & 24,088 & 23,998 & 24,087 \tabularnewline
+ & Desv. Estándar & 23,353 & 23,040 & 23,083 & 23,159 \tabularnewline
+\midrule
+\multirow{2}{*}{Eliminación (Ordenado)} & Total & 2.299.201 & 2.303.108 & 2.309.126 & 2.303.811,6 \tabularnewline
+ & Mínimo & 1 & 1 & 1 & 1 \tabularnewline
+ & Máximo & 263 & 318 & 287 & 289,3 \tabularnewline
+ & Promedio & 24,094 & 24,159 & 24,258 & 24,170 \tabularnewline
+ & Desv. Estándar & 23,169 & 23,340 & 23,209 & 23,239 \tabularnewline
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+Las estadísticas de colisiones registradas durante las operaciones sobre la TDDA se presentan en el Cuadro~\ref{tab:colisiones_tdda}, mientras que las correspondientes a la TDE se presentan en el Cuadro~\ref{tab:colisiones_tde}. Para la inserción se registró la cantidad acumulada de colisiones en cuatro estados de carga: $\alpha = 0.25$, $\alpha = 0.50$, $\alpha = 0.75$ y $\alpha \approx 1$. Para las 3 operaciones de inserción, búsqueda y eliminación se reportan el mínimo, el máximo, el promedio y la desviación estándar de colisiones por operación.
+
+En la figura~\ref{fig:colisiones_1_insercion.png} está un gráfico que resume las colisiones incrementales al factor de carga $\alpha$ en los 4 estados de carga, esto únicamente aclara como las colisiones incrementan proporcionalmente se insertan más llaves en cada tabla invidual.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/colisiones_1_insercion.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Cantidad de colisiones en cada tabla a través de los 4 estados del factor de carga $\alpha$}
+    \label{fig:colisiones_1_insercion.png}
+\end{figure}
+
+Seguidamente, en la figura~\ref{fig:colisiones_2_totales_operaciones} se enseñan de manera visual las colisiones totales que acumularon ambas tablas en las operaciones de Búsqueda y Eliminación. Como observación, la T.D.D.A. es la que muestra más colisiones ha acumulado en el proceso del experimento.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/colisiones_2_totales_operaciones.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Tiempos de eliminación en milisegundos en la Tabla de Dispersión con Direccionamiento Abierto para datos aleatorios y ordenados}
+    \label{fig:colisiones_2_totales_operaciones}
+\end{figure}
+
+Finalmente, en la figura~\ref{fig:colisiones_3_metricas_detalle} se encuentran en conjunto los promedios y máximos de colisiones en ambas tablas, puesto que ambos casos son de interés para analizar en la sección de Discusión los resultados esperados para cualquier conjunto de datos arbitrario si estas estructuras son implementadas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{imgs/colisiones_3_metricas_detalle.png}
+    \captionsetup{justification=centering,font=footnotesize}
+    \caption{Tiempos de eliminación en milisegundos en la Tabla de Dispersión con Direccionamiento Abierto para datos aleatorios y ordenados}
+    \label{fig:colisiones_3_metricas_detalle}
+\end{figure}
+
+\section{Discusión}
+
+Los resultados evidenciados en los Cuadros \ref{tab:tiempos_fase2_correcto}, \ref{tab:colisiones_tde} y \ref{tab:colisiones_tdda} facilitan contrastar el comportamiento observado de cada estructura de datos con sus complejidades teóricas bajo ambos escenarios de inserción, búsqueda y eliminación de datos, ya sea que se hagan estas operaciones con datos en un orden aleatorio u ordenados (para este experimento se probó únicamente con un orden incremental ascendente).
+
+\subsection{Lista simplemente enlazada }
+
+Es claro ver que, para estas estructuras de datos, la que resultó con el mayor tiempo de inserción fue la lista simplemente enlazada. ¿Cuál fue el factor decisivo en este resultado?
+
+Este comportamiento es consistente con su complejidad teórica $\Theta(n)$ por operación de inserción. Como la estructura no admite elementos duplicados, cada inserción requiere recorrer la lista completa para verificar la ausencia del valor antes de agregarlo, acumulando un costo total de $\Theta(n)$ para $n$ inserciones.
+
+Los tiempos de búsqueda y eliminación de los elementos mantienen una duración bastante cercana.
+En ambas operaciones, la lista debe de recorrer de forma lineal sus elementos,  ya sea si lo encuentra o no, siendo su peor caso $\Theta(n)$.
+
+\subsection{Árbol de Búsqueda Binaria}
+
+En el contexto de los árboles de búsqueda binaria, si los elementos se insertan de forma estrictamente ascendente se crea un árbol de altura de un millón de elementos,  por este motivo una inserción ordenada no es la indicada porque se termina formando una lista enlazada. 
+
+Por otro lado, la operación de búsqueda se aplicó de manera iterativa y no como Cormen et al. (2022) lo implementan en el libro, ya que al tener un millón de elementos la cantidad de llamados recursivos sería excesiva y se excedería el tamaño de la pila de la máquina, por este motivo la versión iterativa en este caso es la mejor opción.
+
+Una nota importante respecto al tema de la inserción en esta estructura es que realmente el A.B.B. para datos ordenados acumulaba originalmente una duración de tiempo muy larga, siendo esta estructura con este tipo de inserción el que más tiempo acumuló en su ejecución debido a sus propiedades, generando un árbol de altura \textit{h = n} y llegando al caso $\Theta(n)$. Como solución a esto y no retrasar el proceso de experimentación con las demás estructuras, se implementó en el código una función \verb|fast_Insert(size_t n)| para volver rápida la inserción de elementos ordenados, ya que este método aprovecha la condición de orden que poseen los valores y genera internamente un árbol de altura n con únicamente revisiones e inserciones en los hijos derechos, asemejándose a una lista enlazada. Este método fue necesario ya que en la experimentación el insertar datos ordenados en el A.B.B. acumuló 5 horas y se tuvo que realizar una interrupción forzosa (la ejecución de inserción ordenada del A.B.B. no terminó por si sola) al programa debido a la ineficiencia de un A.B.B. puro frente a datos ordenados.
+
+\subsection{Árbol Rojinegro}
+
+El tiempo de ejecución en las operaciones de insertar, buscar y borrar en los árboles rojinegros exhibe una característica destacable, el tiempo de ejecución es levemente mayor cuando los elementos son ingresados de forma ascendente. La razón de este comportamiento es fácilmente identificable, cuando los valores son aleatorios no necesariamente se deben aplicar rotaciones y recoloreados para la gran mayoría de datos para evitar quedar como árbol degenerado, en contraste a cuando se reciben elementos ordenados ascendentemente.
+Como el árbol rojinegro se encarga automáticamente de ir balanceando y recoloreando los nodos con sus respectivos valores, si se realizan muchas veces estas operaciones de mantenimiento generan una sobrecarga computacional que se ve reflejada explícitamente en el tiempo de ejecución $\Theta(logn)$.
+
+\subsection{Tabla de Dispersión con Encadenamiento}
+
+El tiempo de ejecución para esta estructura al momento de insertar elementos de ambos tipos presenta mejoras que la lista simplemente enlazada y árboles binarios con datos aleatorios pero una desventaja respecto a árboles ordenados (incluyendo al árbol binario de búsqueda con su función \verb|fast_Insert(size_t n)|) y la Tabla de Dispersión con Direccionamiento Abierto, esto se debe a que según la teoría, lo que se está insertando realmente es un nodo a una lista doblemente enlazada, por ende la creación del nodo con el valor a insertar, la formulación de la dispersión para ubicar en una casilla específica a dicho valor, la revisión de que no sea un valor duplicado en la lista doblemente enlazada y finalmente la correcta conexión con los punteros de la lista hace que la inserción sea un poco retardada debido al alojo dinámico de punteros dispersos en el Heap de la máquina, trayendo consecuencias en el espacio local en donde se ejecuta el programa.
+
+Exceptuando la operación de inserción, el método de Encadenamiento por otra parte obtuvo los resultados más veloces en cuanto a la búsqueda y eliminación de valores para ambos casos en donde los datos están aleatorizados u ordenados. La enorme ventaja de esta estructura recae en el cálculo de la fórmula de dispersión para ubicar a todos los elementos, el hecho de que no genere tantas colisiones indica que la función de dispersión realiza un buen trabajo. Esto es respaldado por la teoría del encadenamiento en donde los costos son $\Theta(1)$ y únicamente sufre de una dependencia la cuál es la búsqueda de elementos en las casillas de la tabla determinado por el factor de carga resultando en un tiempo $\mathcal{O}(1 + \alpha)$.
+
+\subsection{Tabla de Dispersión con Direccionamiento Abierto}
+
+Esta estructura por su parte presentó los mejores tiempos de inserción en cuanto a velocidad debido a la complejidad y esforzada probabilidad de hacer saltos pseudoaleatorios entre las casillas de la tabla para ubicar en estas a los elementos, el hecho de que se realicen básicamente tres fórmulas para hacer el cálculo de la posición específica en la tabla hace que la inserción de elementos tanto aleatorios como ordenados se haga de una manera óptima en la distribución de estos.
+
+Pero, con el tema de búsquedas y eliminaciones de elementos, el factor anterior es justamente el contraproducente en este método, puesto que el volver a encontrar un elemento específico en toda la tabla requiere muchos cálculos y por ende genera muchísimas colisiones, convirtiendo a la T.D.E. como la tabla superior en términos prácticos para la complejidad de la psuedoaleatoriedad que conlleva las búsquedas y eliminaciones en esta estructura.
+
+\section{Conclusiones}
+
+Este trabajo cumplió con el objetivo de ser útil en poner a prueba y así ver resultados reales de las múltiples estructuras de datos junto con los obstáculos y puntos a favor que cada una de estas tienen, pudiendo ligar la práctica con la teoría. El hecho de haber implementado el experimento también con dos conjuntos de datos, unos aleatorios y otros ordenados enriquecen la exploración y resiliencia de las estructuras frente a entradas variadas.
+
+La Lista Simplemente Enlazada en el caso promedio resultó ser la más lenta y problemática en las 3 operaciones, lo cual tiene sentido al considerar que únicamente son nodos que apuntan al siguiente elemento, siendo muy poco flexible frente a entradas grandes como la de este experimento, adquiriendo en promedio un tiempo $\Theta(n)$.
+
+El Árbol Binario de Búsqueda también tiene una peculiaridad en qué tan rápido y fácil es de utilizar, puesto que depende enormemente en el conjunto de datos que vaya a procesar ya que si la entrada está ordenada de alguna forma básicamente se crea internamente una lista enlazada con dos nodos de más que en esencia no son utilizados como recursos que facilitan las operaciones si no más bien las retrasan y complican, es la única estructura a la que le fue necesario hacer una función alternativa para la inserción de datos ordenados debido al enorme problema que enfrenta con una inserción de este tipo y aún así las otras dos operaciones dependen enormemente de la altura del árbol. Este caso fue ideal para entender el porqué con estructuras de datos importa tanto el sentido de balanceo y así intentar mantener un tiempo $\Theta(logn)$ que alivia la carga de todas las operaciones en general, cómo lo fue en el caso del Árbol Rojinegro que mantiene una normativa de balanceo estricta pero logra su finalidad en facilitar todas las operaciones en lo que respecta a acceso de datos y tiempo invertido. 
+
+Finalmente, las Tablas de Dispersión culminaron como las mejores estructuras de datos debido a la propiedad de aleatoridad y ubicación de elementos en la tabla, priorizando una distribución uniforme de los datos y por ende logrando que no se hagan revisiones tan exhaustivas por medio de la aritmética y manejo de punteros. Aunque ambas estructuras resultaron como las mejores en el experimento, si cabe recalcar que la Tabla de Dispersión con Direccionamiento Abierto (T.D.D.A.) sufre de un volumen mucho más alto de colisiones que la Tabla de Dispersión con Encadenamiento (T.D.E.), esto debido a la pseudoaleatoriedad elaborada para el cálculo del índice respectivo de un elemento; Por ende, para efectos de este proyecto, se puede concluir en que la T.D.E. fue la estructura más eficiente al combinar una estructura como una Lista Doblemente Enlazada que permite inserciones y borrados $\Theta(1)$ en listas no tan grandes en tamaño y además añade una función matemática para el cálculo de índices en la tabla que propician la repartición de elementos de una mejor manera para un acceso mucho más sencillo a los datos.
+
+\bibliographystyle{IEEEtran}
+\bibliography{Referencias}
+
+\end{document}

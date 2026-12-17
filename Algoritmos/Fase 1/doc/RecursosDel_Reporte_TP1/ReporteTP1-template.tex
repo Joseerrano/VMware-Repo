@@ -1,0 +1,326 @@
+%% Credits
+%% Author: Prof. Arturo Camacho, Universidad de Costa Rica
+%% 
+%% Modified by: Prof. Allan Berrocal, Universidad de Costa Rica
+%% 
+\documentclass[twocolumn,english,spanish,journal]{IEEEtran}
+\usepackage{newtxmath}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\synctex=-1
+\usepackage{babel}
+\addto\shorthandsspanish{\spanishdeactivate{~<>}}
+
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{calc}
+\usepackage{parskip}
+\usepackage[unicode=true,pdfusetitle,
+ bookmarks=true,bookmarksnumbered=false,bookmarksopen=false,
+ breaklinks=false,pdfborder={0 0 1},backref=false,colorlinks=false]
+ {hyperref}
+
+\makeatletter
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% LyX specific LaTeX commands.
+%% Because html converters don't know tabularnewline
+\providecommand{\tabularnewline}{\\}
+\floatstyle{ruled}
+\newfloat{algorithm}{tbp}{loa}
+\providecommand{\algorithmname}{Algoritmo}
+\floatname{algorithm}{\protect\algorithmname}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Textclass specific LaTeX commands.
+ % protect \markboth against an old bug reintroduced in babel >= 3.8g
+ \let\oldforeign@language\foreign@language
+ \DeclareRobustCommand{\foreign@language}[1]{%
+   \lowercase{\oldforeign@language{#1}}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% User specified LaTeX commands.
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfkeys{/pgf/number format/.cd, set thousands separator=\,}
+
+\makeatother
+
+\usepackage{listings}
+\lstset{language=C++}
+\newcommand*\lstinputpath[1]{\lstset{inputpath=#1}}
+\lstinputpath{./codeFiles/}
+
+
+\usepackage{graphics}
+\graphicspath{ {./imgs/} }
+
+\setlength{\parindent}{2em}
+
+\addto\captionsenglish{\renewcommand{\algorithmname}{Algorithm}}
+\addto\captionsenglish{\renewcommand{\lstlistingname}{Listing}}
+\addto\captionsspanish{\renewcommand{\algorithmname}{Algoritmo}}
+\addto\captionsspanish{\renewcommand{\lstlistingname}{Listado de código}}
+\renewcommand{\lstlistingname}{Listado de código}
+
+\begin{document}
+
+\title{Análisis de complejidad temporal y desempeño de algoritmos de ordenamiento}
+
+\author{
+    José Andrés Serrano Chavarría (C4J967) - JOSE.SERRANOCHAVARRIA@ucr.ac.cr \\
+    \and
+    Daniel Rodriguez Ruiz (C4J199) - DANIEL.RODRIGUEZRUIZ@ucr.ac.cr
+}
+
+\selectlanguage{Spanish}%
+
+\markboth{CI-0116 Análisis de Algoritmos y Estructuras de Datos - I-2026}{}
+\maketitle
+\selectlanguage{spanish}%
+
+%% El abstract debe tener entre 150 y 250 palabras aproximadamente. Debe ser un solo párrafo. 
+
+\begin{abstract}
+La comprensión del porqué ciertos algoritmos son escalables y óptimos para un determinado problema es imprescindible para el conocimiento de cualquier persona involucrada en el área de la computación, una de las mejores maneras para la evaluación de la complejidad de estos es por medio del ordenamiento de elementos. Este trabajo pone en práctica diversos algoritmos de ordenamiento, y con base a esto, el respectivo análisis de los resultados al ser probados con estructuras de datos de distintos tamaños, teniendo en su interior datos númericos aleatorios, con el objetivo de evidenciar la eficiencia o dificultad que enfrentan respecto a los tamaños. La metodología utilizada es a través de la implementación y medición del tiempo de duración de seis algoritmos de ordenamiento, escritos en pseudocódigo por Cormen et al. (2009) y codificados en el lenguaje de programación C++. El resultado de este experimento está sintetizado en las tablas y gráficos de la sección~\ref{sec:Resultados}  de resultados que recopila el tiempo de duración de los distintos algoritmos en determinados escenarios. Se concluye en que aquellos algoritmos de orden cuadrático (\textit{\(n^2\)}) son menos competentes que aquellos de orden lineal (\textit{n}) o superlineal (\textit{nlogn}); además, debido a la experimentación directa con distintos algoritmos, es seguro decir que los algoritmos de ordenamiento por selección e inserción son ineficientes entre mayor sea el tamaño del arreglo; mientras que por el contrario, los algoritmos de ordenamiento rápido, rápido estocástico y por residuos son los más eficientes y regulados en su crecimiento temporal conforme el tamaño del arreglo aumenta.
+
+\end{abstract}
+
+\renewcommand\IEEEkeywordsname{Palabras clave}
+\begin{IEEEkeywords}
+ordenamiento, tiempo, algoritmo, arreglo, eficiencia, complejidad, ejecución.
+\end{IEEEkeywords}
+
+\section{Introducción}
+En la computación e informática, el análisis y comprensión de los algoritmos es fundamental para generar código escalable,  eficiente y confiable. Para Cormen et al. (2009), un algoritmo se puede definir como: ``cualquier procedimiento computacional bien definido que toma algún valor como entrada y produce algún valor como salida en una cantidad finita de tiempo'' \cite{Cormen:2022}.
+
+En este contexto, los algoritmos de ordenamiento son clave para resolver problemas que aparecen de forma frecuente en la computación y usualmente como paso intermedio en otro algoritmo \cite{Cormen:2022}, siendo fundamental en la gestión correcta de la información en los sistemas.
+
+Si bien existe una amplia variedad de algoritmos de ordenamiento, el presente trabajo se centra en seis de ellos: ordenamiento por selección, inserción, mezcla, por montículos, ordenamiento rápido (incluyendo su versión estocástica) y finalmente el ordenamiento por residuos utilizando distintos conjuntos de bits para los números del arreglo.
+
+El desempeño de un algoritmo de ordenamiento va a depender en gran medida del contexto en el que se está aplicando. Factores como la cantidad de elementos a ordenar, el grado de orden previo de la estructura, la arquitectura de la computadora, entre otros \cite{Cormen:2022}, resultan de importancia para determinar cuál será la implementación más indicada. De esta forma, se busca analizar el tiempo de duración de los algoritmos anteriormente mencionados según la cantidad de elementos que se deben ordenar y comparar los resultados desde una perspectiva más profunda.
+
+
+\section{Metodología}
+
+Para lograr lo propuesto se tomó como referencia el pseudocódigo establecido por Cormen et al. (2009) \cite{Cormen:2022}, garantizando una implementación correcta en el lenguaje de programación C++ (versión del compilador \texttt{g++} 13.3.0) sobre el sistema operativo Ubuntu 24.04 LTS.
+
+Para reducir fluctuaciones en la frecuencia de la CPU y obtener los mejores resultados posibles se configuró el sistema en modo \textit{performance}, que se encarga de priorizar la velocidad de procesamiento.
+
+El diseño experimental para cada algoritmo se basó en generar arreglos los cuales sus tamaños va a ser definido por la iteración en la que se encuentra, incrementando su tamaño de forma logarítmica por iteración: $10^{3}$, $10^{4}$, $10^{5}$ y $10^{6}$.
+
+A su vez, como garantía para cada algoritmo de que contarán con las mismas condiciones de partida, se genera un único arreglo original por iteración y se pasa una copia como parámetro a los métodos de ordenamiento.
+
+El arreglo se llenará con enteros aleatorios gracias a la biblioteca estándar \texttt{<random>}. Específicamente se trabajará con enteros sin signo de 64 bits; para lograrlo se empleó un motor de generación basado en una semilla, esto sirve para que cada vez que se ejecute el programa los números sean diferentes. De igual forma, utilizando una distribución uniforme que define la forma en la que se reparten los números de tal forma que todos tengan la misma probabilidad de salir \cite{iso2011cpp}. 
+
+Finalmente para la recolección de datos métricos, se empleó la biblioteca \texttt{<chrono>}, utilizando el reloj (\texttt{steady\_clock}) \cite{iso2011cpp}. El tiempo se calculó en milisegundos, permitiendo obtener una precisión adecuada para los tamaños de muestra analizados.
+
+\section{Resultados}
+\label{sec:Resultados}
+
+%\scalebox{0.75}{
+\begin{table}[H]
+\caption{Tabla de tiempos individuales y promedio de ejecución en milisegundos de los algoritmos de ordenamiento con 4 tamaños distintos y 3 ejecuciones cada uno.\label{tab:tiempos}}
+
+\centering{}%
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule 
+ &  & \multicolumn{4}{c}{Tiempo (Milisegundos)}\tabularnewline
+\cmidrule{3-6} 
+ &  & \multicolumn{3}{c}{Corrida} & \tabularnewline
+\cmidrule{3-5} 
+Algoritmo & N (miles) & 1 & 2 & 3  & Prom.\tabularnewline
+\midrule 
+
+Ordenamiento & $1000$ & $0.616$ & $0.695$ & $0.625$ & $0.645$\tabularnewline
+por & $10000$ & $43.869$ & $43.638$ & $45.723$ & $44.410$ \tabularnewline
+Selección & $100000$ & $4073.597$ & $4068.624$ & $4070.266$  & $4070.829$\tabularnewline
+ & $1000000$ & $410262.427$ & $409261.958$ & $409293.956$ & $409606.114$\tabularnewline
+\midrule
+
+Ordenamiento & $1000$ & $0.509$ & $0.678$ & $0.465$ & $0.551$\tabularnewline
+por & $10000$ & $39.577$ & $35.178$ & $35.464$ & $36.740$\tabularnewline
+Inserción & $100000$ & $3275.482$ & $3283.974$ & $3289.024$  & $3282.827$\tabularnewline
+ & $1000000$ & $332918.909$ & $328938.720$ & $328980.698$  & $330279.442$\tabularnewline
+\midrule
+
+Ordenamiento & $1000$ & $0.307$ & $0.256$ & $0.271$ & $0.278$\tabularnewline
+ por & $10000$ & $2.485$ & $2.470$ & $2.919$ & $2.625$\tabularnewline
+ Mezcla & $100000$ & $28.390$ & $28.109$ & $28.005$ & $28.168$\tabularnewline
+ & $1000000$ & $318.830$ & $315.269$  & $314.421$ & $316.173$\tabularnewline
+ \midrule
+
+Ordenamiento & $1000$ & $0.151$ & $0.138$ & $0.102$ & $0.130$ \tabularnewline
+ por & $10000$ & $1.263$ & $1.387$ & $1.255$ & $1.302$ \tabularnewline
+ Montículos & $100000$ & $16.772$ & $16.572$ & $19.970$ & $17.771$ \tabularnewline
+ & $1000000$ & $210.793$ & $211.492$ & $214.357$ & $212.214$ \tabularnewline
+\midrule
+ 
+ & $1000$ & $0.046$ & $0.043$ & $0.034$ & $0.041$ \tabularnewline
+ Ordenamiento & $10000$ & $0.627$ & $0.803$ & $0.601$ & $0.677$ \tabularnewline
+Rápido  & $100000$ & $7.869$ & $7.922$ & $7.788$ & $7.860$ \tabularnewline
+ & $1000000$ & $88.224$ & $87.995$ & $88.328$ & $88.182$ \tabularnewline
+ \midrule
+
+Ordenamiento & $1000$ & 0.048 & 0.065 & 0.046 & 0.053 \tabularnewline
+ Rápido & $10000$ & 0.429 & 0.470 & 0.402 & 0.434 \tabularnewline
+ Estocástico & $100000$ & 8.093 & 5.453 & 6.138 & 6.561 \tabularnewline
+ & $1000000$ & 59.863 & 60.943 & 58.666 & 59.824 \tabularnewline
+  \midrule
+
+Ordenamiento & $1000$ & 0.163 & 0.144 & 0.127 & 0.144 \tabularnewline
+ por & $10000$ & 1.141 & 0.968 & 1.057 & 1.055 \tabularnewline
+ Residuos & $100000$ & 9.411 & 9.048 & 9.509 & 9.323 \tabularnewline
+ & $1000000$ & 90.080 & 89.318 & 88.885 & 89.428 \tabularnewline
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+El cuadro ~\ref{tab:tiempos} sintetiza los tiempos de ejecución resultantes al probar los seis algoritmos de este estudio repartidos en 3 ejecuciones independientes, posibilitando identificar un comportamiento entre cada uno de ellos, observar sus respectivos crecimientos conforme el tamaño del arreglo a ordenar aumenta y además, son los datos que permiten realizar una comparación fundamentada de los algoritmos más adelante en este trabajo.
+
+Una particularidad de los tiempos de ejecución del algoritmo por residuos (Radix Sort) de la figura~\ref{tab:tiempos_radix}, es que en este influye el número de bits en los que están representados los números contenidos en el arreglo, siendo un algoritmo distintivo a los demás, ya que puede aprovechar este recurso de manejo de bits al máximo para idealmente optimizar la revisión del arreglo por medio del número de bits de cada número, rompiendo la barrera de ordenar a los números únicamente en su forma decimal, impulsando para los distintos conjuntos de bits una ejecución más rápida o lenta en comparación a otros conjuntos de bits. Para la etapa práctica, en el algoritmo por residuos se utilizaron 6 conjuntos de bits: 4, 6, 8, 10, 12 y log(n), siendo \textit{n} el tamaño del arreglo a procesar;
+las ejecuciones detalladas del algoritmo con cada conjunto de bits vienen en el cuadro ~\ref{tab:tiempos_radix}. No obstante, con el fin de generalizar los resultados en base a los distintos bits utilizados en el algoritmo de ordenamiento por residuos, en la tabla general~\ref{tab:tiempos} y el gráfico~\ref{fig:radix} está el promedio calculado con los seis resultados correspondientes a los conjuntos de bits. 
+
+%\scalebox{0.75}{
+\begin{table}[H]
+\caption{Tabla de tiempos individuales y promedio de ejecución en milisegundos de cada conjunto de bits para el algoritmo de ordenamiento por residuos con 4 tamaños distintos y 3 ejecuciones cada uno.\label{tab:tiempos_radix}}
+
+\centering{}%
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule 
+ &  & \multicolumn{4}{c}{Tiempo (Milisegundos)}\tabularnewline
+\cmidrule{3-6} 
+ &  & \multicolumn{3}{c}{Corrida} & \tabularnewline
+\cmidrule{3-5} 
+Bits & N (miles) & 1 & 2 & 3  & Prom.\tabularnewline
+\midrule 
+
+log(N) bits & $1000$ & $0.149$ & $0.112$ & $0.110$ & $0.124$\tabularnewline
+ & $10000$ & $0.809$ & $0.755$ & $0.791$  & $0.785$\tabularnewline
+ & $100000$ & $7.241$ & $6.231$ & $8.296$ & $7.256$ \tabularnewline
+ & $1000000$ & $88.323$ & $82.587$ & $80.511$ & $83.807$\tabularnewline
+\midrule
+
+4 bits & $1000$ & $0.233$ & $0.167$ & $0.174$ & $0.191$\tabularnewline
+ & $10000$ & $1.767$ & $1.623$ & $2.044$  & $1.811$\tabularnewline
+ & $100000$ & $16.310$ & $15.229$ & $15.353$ & $15.631$\tabularnewline
+ & $1000000$ & $142.324$ & $142.674$ & $142.946$  & $142.648$\tabularnewline
+\midrule
+
+6 bits & $1000$ & $0.155$ & $0.117$ & $0.117$ & $0.130$\tabularnewline
+ & $10000$ & $1.864$ & $1.110$ & $1.217$ & $1.397$\tabularnewline
+ & $100000$ & $10.764$ & $10.804$ & $10.818$ & $10.795$\tabularnewline
+ & $1000000$ & $103.780$ & $104.258$  & $103.859$ & $103.966$\tabularnewline
+\midrule
+ 8 bits & $1000$ & $0.155$ & $0.108$ & $0.104$ & $0.122$\tabularnewline
+ & $10000$ & $0.855$ & $0.837$ & $0.833$ & $0.842$\tabularnewline
+ & $100000$ & $8.310$ & $8.118$ & $9.429$ & $8.619$\tabularnewline
+ & $1000000$ & $75.753$ & $75.793$  & $75.139$ & $75.562$\tabularnewline
+\midrule
+ 10 bits & $1000$ & $0.119$ & $0.159$ & $0.110$ & $0.129$\tabularnewline
+ & $10000$ & $0.856$ & $0.748$ & $0.743$ & $0.782$\tabularnewline
+ & $100000$ & $7.413$ & $7.093$ & $7.204$ & $7.237$\tabularnewline
+ & $1000000$ & $66.649$ & $67.129$  & $66.840$ & $66.873$\tabularnewline
+\midrule
+ 12 bits & $1000$ & $0.164$ & $0.198$ & $0.148$ & $0.170$\tabularnewline
+ & $10000$ & $0.696$ & $0.736$ & $0.710$ & $0.714$\tabularnewline
+ & $100000$ & $6.428$ & $6.814$ & $5.955$ & $6.399$\tabularnewline
+ & $1000000$ & $63.652$ & $63.468$  & $64.017$ & $63.712$\tabularnewline
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+Primeramente, para arreglos con un tamaño de 1000, los algoritmos de ordenamiento por selección e inserción presentaron los números más altos, con un promedio de 0.645ms y 0.551ms respectivamente. Por el contrario, los algoritmos de ordenamiento rápido y rápido estocástico fueron los que menos tiempo tardaron, presentando un promedio de 0.041ms y 0.053ms respecto a cada uno. El promedio temporal de los algoritmos restantes se encuentran en el rango dado entre los algoritmos previamente discutidos, contando el algoritmo por mezcla con un tiempo de 0.278ms, el algoritmo por montículos tomando 0.130ms y por último el algoritmo por residuos con 0.144ms.
+
+Seguido a esto, los arreglos de tamaño 10000 comienzan a denotar una diferencia de crecimiento ascendente en el tiempo para dos algoritmos particulares: el algoritmo de selección acumulando 44.410ms y el algoritmo de inserción tomando 36.740ms, convirtiéndose en los más lentos por segunda vez en su ejecución en referencia a los otros. Los algoritmos de ordenamiento rápido con 0.677ms junto con el rápido estocástico con 0.434ms fueron los más eficientes contra este incremento en el tamaño del arreglo; Aunque, los tres remanentes algoritmos no se mantuvieron tan lejos en sentido de tiempo, teniendo ordenamiento por mezcla un tiempo promedio de 2.625ms, ordenamiento por montículos un tiempo de 1.302ms y ordenamiento por residuos un tiempo de 1.055ms.
+
+Ahora bien, el arreglo con tamaño de 100000 es donde los picos significativos de las duraciones de los algoritmos clarifican un comportamiento entre las duraciones de estos algoritmos en base al tamaño proporcionado. Los algoritmos por selección e inserción vuelven a ser los más ineficientes, con un tiempo promedio de 4070.829ms y 3282.827ms respectivamente. A los algoritmos eficientes se les suma el algoritmo por residuos debido a que concluyó en un lapso de 9.323ms, siendo los otros algoritmos en esta categoría el rápido con 7.860ms y el rápido estocástico 6.561ms, manteniendo entre los 3 algoritmos una distancia temporal no tan distante. Los algoritmos por mezcla y por montículos, presentaron tiempos de 28.168ms y 17.771ms respectivamente, ubicándose aún cerca de los algoritmos eficientes hasta este momento del experimento.
+
+Finalmente, los arreglos de 1000000 de elementos muestran a los algoritmos verdaderamente eficientes frente a un tamaño grande, puesto que algunos arrojaron picos significativamente altos en comparación a los otros. El algoritmo de selección acumuló 409606.114ms, la mayor prolongación registrada en el trabajo, seguidamente del algoritmo de inserción con 330279.442ms, siendo algoritmos muy ineficientes. El algoritmo por mezcla duró 316.173ms, el algoritmo por montículos tuvo 212.214ms, el algoritmo rápido terminó con 88.182ms, el algoritmo rápido estocástico con 59.824, siendo este el más eficiente para este tamaño; y finalmente el algoritmo por residuos con 89.428ms.
+
+Adicional a la tabla ~\ref{tab:tiempos} de los tiempos específicos a cada algoritmo, a continuación se presentan gráficos para un mejor entendimiento del crecimiento de los algoritmos respecto al aumento del tamaño del arreglo. Además, en el último gráfico se hará una comparación directa entre cada uno de los algoritmos, permitiendo visualizar los crecimientos de cada uno sobre un mismo arreglo e identificar aquellos con un crecimiento regulado y aquellos que crecen desaceleradamente.
+
+Los algoritmos de ordenamiento por selección de la figura~\ref{fig:selection} e inserción de la figura~\ref{fig:insertion} fueron los más lentos. Al ser algoritmos de crecimiento cuadrático \textit{\(n^2\)}, es comprensible el porqué los gráficos de estos evidencian una toma de tiempo mayor a los demás, siendo los gráficos de estos los únicos en donde el rango de tiempo llega hasta $10^{5}$, mientras los demás gráficos llegan como máximo a $10^{2}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{CI0116 ReporteTP1-template (I-2026)/imgs/SelectionSort.png}
+    \caption{Rendimiento del algoritmo de selección (Selection Sort).}
+    \label{fig:selection}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{CI0116 ReporteTP1-template (I-2026)/imgs/InsertionSort.png}
+    \caption{Rendimiento del algoritmo de inserción (Insertion Sort).}
+    \label{fig:insertion}
+\end{figure}
+
+Los algoritmos de ordenamiento por mezcla de la figura~\ref{fig:merge} y por montículos~\ref{fig:monticulos} fueron algoritmos que fueron eficientes pero con una tendencia de crecer un poco más en el tiempo en comparación a los tres algoritmos posteriores a los gráficos ~\ref{fig:merge} y ~\ref{fig:monticulos}. Estos son algoritmos de crecimiento súperlineal (\textit{nlogn}) y se puede inferir que se mantuvieron en un área intermedia respecto al tiempo que toman.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{CI0116 ReporteTP1-template (I-2026)/imgs/MergeSort.png}
+    \caption{Rendimiento del algoritmo de mezcla (Merge Sort).}
+    \label{fig:merge}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{CI0116 ReporteTP1-template (I-2026)/imgs/Heapsort.png}
+    \caption{Rendimiento del algoritmo de ordenamiento por montículos (Heapsort).}
+    \label{fig:monticulos}
+\end{figure}
+
+Finalmente, los algoritmos de ordenamiento rápido~\ref{fig:quicksort_norm}, rápido estocástico~\ref{fig:quicksort_est} y por residuos~\ref{fig:radix} fueron los que menor crecimiento temporal tuvieron a través de las ejecuciones, contando con tiempos relativos a notaciones asintóticas lineales (\textit{n}) o súperlineales (\textit{nlogn}). Estos algoritmos fueron los más eficientes y mantuvieron la mejor regulación en su crecimiento temporal entre todos los algoritmos del trabajo.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{CI0116 ReporteTP1-template (I-2026)/imgs/Quicksort.png}
+    \caption{Tiempos promedio de ejecución del ordenamiento rápido estándar.}
+    \label{fig:quicksort_norm}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{CI0116 ReporteTP1-template (I-2026)/imgs/QuicksortEstocastico.png}
+    \caption{Rendimiento del ordenamiento rápido estocástico.}
+    \label{fig:quicksort_est}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{CI0116 ReporteTP1-template (I-2026)/imgs/RadixSort.png}
+    \caption{Tiempos promedio de ejecución del ordenamiento por residuos (Radix Sort).}
+    \label{fig:radix}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\columnwidth]{CI0116 ReporteTP1-template (I-2026)/imgs/Comparación.PNG}
+    \caption{Gráfico comparativo de tiempos promedio de los algoritmos de ordenamiento.}
+    \label{fig:comparación}
+\end{figure}
+
+\section{Discusión}
+
+Como primer punto, con base en los resultados presentados, se puede observar que los algoritmos de orden cuadrático $\theta$$(n^{2})$ tienen un comportamiento de crecimiento realmente distinto a los demás, pues estos elevan la cantidad de toma de tiempo en su ejecución desproporcionalmente a los otros, los algoritmos de ordenamiento por selección y por inserción fueron los más lentos, y por ende, ineficientes para un tamaño que puede crecer, pues cada vez que el arreglo aumentaba de tamaño estos básicamente se multiplicaban por 100 en su duración.
+
+Adicionalmente, los experimentos realizados revelan por medio de las tablas del registro del tiempo y los gráficos de cada algoritmo que estos llegan a una complejidad asintótica a lo sumo (a excepción de los dos algoritmos mencionados en el párrafo anterior) súperlineal $\mathcal{O}$(nlogn), lo cual los vuelve bastante ventojosos respecto a la ineficiencia de los algoritmos de selección e inserción. 
+
+Por otra parte, con los datos recolectados en la tabla ~\ref{tab:tiempos_radix}, es vital señalar que para el propósito de este trabajo en el cuál es evaluada la eficiencia, el algoritmo rápido, rápido estocástico y por residuos son los que mejor alcanzan la eficiencia, siendo estos tres bastante similares en sus duraciones. El algoritmo rápido estocástico es el que menor tiempo registró en 3 tamaños de 4 (siendo únicamente vencido por ordenamiento rápido con un tamaño de 1000) que fueron empleados, ganando el título de tener el promedio de complejidad temporal más bajo entre todos los algoritmos.
+
+Aunque cabe recalcar que como segundo lugar en eficiencia, si se da un análisis al cuadro de tiempos~\ref{tab:tiempos} parece que este es el algoritmo de ordenamiento rápido; Pero, en realidad este puesto corresponde mucho más al algoritmo por residuos en lo que compete a eficiencia, pues las gráficas señalan que este algoritmo es bastante parecido al rápido y rápido estocástico, pero al analizar el cuadro 2~\ref{tab:tiempos_radix} los tiempos de duración para los bits: log(n), 8, 10 y 12 son números muy pequeños en comparación a las duraciones de los demás conjuntos de bits y a la mayoría de algoritmos del cuadro~\ref{tab:tiempos}, siendo únicamente superados por el primer puesto anteriormente discutido: ordenamiento rápido estocástico.
+
+\section{Conclusiones}
+
+Retomando los objetivos de este trabajo, se puede concluir que es esencial la evaluación de los algoritmos al comenzar a escalar su capacidad, por medio de la teoría como en un trabajo como el de Cormen et al. (2009)\cite{Cormen:2022} se puede entender el porqué el desempeño resultó de cierta forma para ciertos algoritmos pero de distinta manera para otros. El entendimiento de que un algoritmo sea asintóticamente cuadrático $\theta$$(n^{2})$ expone la realidad de que no es escalable, pues la causa es el la imposibilidad de un crecimiento en el tiempo regulado si es que el tamaño del arreglo aumenta, mientras que con algoritmos de comportamiento súperlineal o menores a esto $\mathcal{O}$(nlogn), la eficiencia es indiscutiblemente mejor a los algoritmos de orden cuadrático $\theta$$(n^{2})$ como lo son selección e inserción.
+
+Como última reflexión a este trabajo, es de gran utilidad para la selección de algún algoritmo (para este experimento, fue uno de ordenamiento) el haber evidenciado los comportamientos de crecimiento a través del tiempo de múltiples algoritmos que tienen la misma finalidad y ver como a algunos se les hizo extremadamente díficil resolver eficientemente mientras que otros lo hicieron en una porción de tiempo menor a un milisegundo completo. Para concluir con el experimento, los algoritmos de ordenamiento: rápido (Gráfico ~\ref{fig:quicksort_norm}), rápido estocástico (Gráfico ~\ref{fig:quicksort_est}) y por residuos (para ciertos conjuntos de bits, Gráfico ~\ref{fig:radix}), son los más eficientes al mantener la mayor regularidad en su prolongación temporal conforme el tamaño del arreglo ingresado aumenta; Siendo estos la elección correcta para tareas de ordenamiento debido a su buena escalabilidad y adaptación a problemas que, como se pudo observar en este trabajo, podrían volverse pesados para otros algoritmos si no hay un estudio sobre el dependiente funcionamiento del algoritmo respecto a la posibilidad de incrementar el tamaño del arreglo.
+
+\bibliographystyle{IEEEtran}
+\bibliography{Referencias}
+
+\end{document}

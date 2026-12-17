@@ -1,0 +1,311 @@
+%% Credits
+%% Author: Prof. Arturo Camacho, Universidad de Costa Rica
+%% 
+%% Modified by: Prof. Allan Berrocal, Universidad de Costa Rica
+%% 
+\documentclass[twocolumn,english,spanish,journal]{IEEEtran}
+\usepackage{newtxmath}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\synctex=-1
+\usepackage{babel}
+\addto\shorthandsspanish{\spanishdeactivate{~<>}}
+
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{calc}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{parskip}
+\usepackage[unicode=true,pdfusetitle,
+ bookmarks=true,bookmarksnumbered=false,bookmarksopen=false,
+ breaklinks=false,pdfborder={0 0 1},backref=false,colorlinks=false]
+ {hyperref}
+
+\makeatletter
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% LyX specific LaTeX commands.
+%% Because html converters don't know tabularnewline
+\providecommand{\tabularnewline}{\\}
+\floatstyle{ruled}
+\newfloat{algorithm}{tbp}{loa}
+\providecommand{\algorithmname}{Algoritmo}
+\floatname{algorithm}{\protect\algorithmname}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Textclass specific LaTeX commands.
+ % protect \markboth against an old bug reintroduced in babel >= 3.8g
+ \let\oldforeign@language\foreign@language
+ \DeclareRobustCommand{\foreign@language}[1]{%
+   \lowercase{\oldforeign@language{#1}}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% User specified LaTeX commands.
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfkeys{/pgf/number format/.cd, set thousands separator=\,}
+
+\makeatother
+
+\usepackage{listings}
+\lstset{language=C++}
+\newcommand*\lstinputpath[1]{\lstset{inputpath=#1}}
+\lstinputpath{./codeFiles/}
+
+
+\usepackage{graphics}
+\graphicspath{ {./imgs/} }
+
+\setlength{\parindent}{2em}
+
+\addto\captionsenglish{\renewcommand{\algorithmname}{Algorithm}}
+\addto\captionsenglish{\renewcommand{\lstlistingname}{Listing}}
+\addto\captionsspanish{\renewcommand{\algorithmname}{Algoritmo}}
+\addto\captionsspanish{\renewcommand{\lstlistingname}{Listado de código}}
+\renewcommand{\lstlistingname}{Listado de código}
+
+\usepackage{multirow}
+\pgfplotsset{compat=1.18}
+\begin{document}
+
+\title{Simulación Experimental para el uso de Estructuras de Datos Eficientes utilizables en Sistemas de Asignación de Rutas
+}
+
+\author{
+    José Andrés Serrano Chavarría (C4J967) - JOSE.SERRANOCHAVARRIA@ucr.ac.cr \\
+    \and
+    Daniel Rodriguez Ruiz (C4J199) - DANIEL.RODRIGUEZRUIZ@ucr.ac.cr
+}
+
+\selectlanguage{Spanish}%
+
+\markboth{CI-0116 Análisis de Algoritmos y Estructuras de Datos - I-2026}{}
+\maketitle
+\selectlanguage{spanish}%
+
+%% El abstract debe tener entre 150 y 250 palabras aproximadamente. Debe ser un solo párrafo. 
+
+\begin{abstract}
+El aumento de la congestión vial se ha convertido en un grave problema en el diario vivir para los costarricenses. Ante esta problemática, el presente trabajo propone un sistema de navegación que busca optimizar la gestión vehicular en las ciudades del país aplicando teoría computacional de grafos y algoritmos de búsqueda de caminos óptimos: Dijkstra, Asterisco (A*) y Floyd-Warshall.
+
+\end{abstract}
+
+\renewcommand\IEEEkeywordsname{Palabras clave}
+\begin{IEEEkeywords}
+Navegación,  vehículos, congestión víal, grafos,  heurística.
+\end{IEEEkeywords}
+
+\section{Planteamiento del problema}
+El acelerado incremento de la densidad vehicular ha superado con creces la capacidad de la infraestructura vial del país. Algo que se ve reflejado en el aumento en los tiempos de traslado, estrés constante para los conductores y disminución en la calidad de vida de la población costarricense por la cantidad de tiempo que requiere movilizarse. Encontrar una solución ideal en este contexto es un reto complejo.
+Ante este panorama, el actual proyecto presenta una propuesta de sistema de navegación denominado Simulación Experimental para el uso de Estructuras de Datos Eficientes utilizables en Sistemas de Asignación de Rutas (SEpuEDEuSAR).
+Este sistema busca agilizar el flujo vial en Costa Rica mediante la implementación de un programa computacional basado en algoritmos eficientes de búsqueda de caminos mediante grafos dirigidos, donde sus aristas representan las calles de una ciudad y  tome en cuenta las distancias, velocidades permitidas y la velocidad real según el flujo de vehículos en esa vía. 
+
+\section{Descripción de la solución}
+    Al tomar en cuenta múltiples factores, fue primordial establecer claro sistema que trabajara de forma coordinada para llegar a una solución eficiente, el programa fue estructurado siguiendo la programación orientada a objetos, donde se establecieron las siguientes clases:
+\subsection{Estructura general}
+    \verb|Vertice|, \verb|Arista|, \verb|Usuario|, \verb|Solicitud| permiten representar la información del entorno de una ciudad y su interacción con los usuarios de la aplicación.
+    
+   La clase \verb|Grafo| representa la red de intersecciones y calles de una ciudad por medio de una \textbf{lista de adyacencia} (\verb|std::vector<std::vector<Arista>>|), esta lista permite almacenar información relevante de las conexiones dentro de las aristas del grafo, al representar rutas, las intersecciones no se conectan con la totalidad de vértices dentro del grafo.
+   
+   \verb|Ruta| representa el resultado de un algoritmo de búsqueda de caminos: la secuencia de aristas recorridas, el tiempo estimado de viaje (TEV) y el tiempo teórico de viaje (TTV).
+   \verb|Dijkstra|, \verb|Asterisco (A*)| y \verb|FloydWarshall| son las clases encargadas de implementar respectivamente los algoritmo que permiten calcular una rutas óptima entre dos vértices dados.
+   
+    \subsection{Algoritmos implementados}
+    \subsubsection{Algoritmo de Dijkstra}
+
+    Este algoritmo permite encontrar los caminos más cortos a partir de un vértice de origen hacia los demás de un grafo dirigido, en el cual sus aristas son números estrictamente positivos.
+    
+    Se inicializan las distancias de 0 al origen e infinitas a todos los vértices. Los vértices se revisan mediante una cola de prioridad mínima que toma en cuenta la distancia estimada desde el origen.
+    
+    Mientras la cola no esté vacía, se saca el vértice con la menor distancia y se agrega a un conjunto de vértices con los caminos más cortos, Cada extracción toma \textit{O}(lg\textit{ V}), sumando \textit{O}(\textit{V }lg\textit{ V}) en total.
+    
+    A su vez, se implementa una función auxiliar llamada Relax que se encarga de verificar si los vecinos de un vértice pueden mejorar el camino actual pasando a través de ellos, este proceso toma un costo \textit{O}(\textit{E }lg\textit{ V})
+    Por último se realiza una reconstrucción del camino recorrido, esto tiene un orden lineal con relación al número de vértices del camino, tomando un costo \textit{O}(\textit{V}) .
+   El costo dominante termina siendo las operaciones de la cola sobre las aristas, teniendo este algoritmo un orden de duración O(\textit{E }lg\textit{ V}). 
+
+    \subsubsection{Algoritmo A*}
+    Este algoritmo implementa una función heurística h(n) la cual estima el costo restante hasta el destino, explorando primero los vértices que poseen un menor costo total estimado por medio de una cola de prioridad mínima. Esto reduce la cantidad de trabajo que suele ser innecesario en la exploración de vértices y la construcción de la ruta ya que la búsqueda de ruta recae en vértices que realmente se acerquen al punto de destino, dándose evaluaciones de vértices más óptimas.
+
+    Función heurística: Como los vértices del grafo representan coordenadas de geográficas de longitud y latitud, se implementó la Aproximación Equirectangular Plana por medio de la resta entre vértices (al vértice destino se le resta el vértice origen), luego se transforman estas coordenadas a radianes para cumplir con la exactitud de las coordenadas geográficas junto con el detalle de multiplicar el factor \textit{cos(10°)} para ajustar la coordenada X a la ubicación física de Costa Rica en el globo terráqueo. 
+
+    \begin{align}
+        x &= ((v_{x_{2}} - v_{x_{1}}) \cdot \frac{\pi}{180}) \times cos(10°) \\
+        y &= (v_{y_{2}} - v_{y_{1}}) \cdot \frac{\pi}{180}
+    \end{align}
+    
+    La forma de garantizarse que el algoritmo encuentre la ruta óptima es cuando la heurística hace un estimado del tiempo restante entre los puntos de origen y destino por medio de las coordenadas previamente calculadas. El primer paso para lograr esto es deduciendo la distancia euclidiana (esta es en metros) y finalmente se divide dicha distancia entre la velocidad máxima ($\frac{m}{s}$) de las rutas del grafo de manera general.
+
+    \begin{align}
+        distancia &= R \sqrt{x^2 + y^2} \\
+        tiempo &= \frac{d}{v_{\max}}
+    \end{align}
+    
+    De esta forma es obtenida la cantidad de tiempo invertida en la ruta, garantizando que no se sobreestime el tiempo que va a tomar el viaje.
+    
+    \subsubsection{Floyd-Warshall}
+    Este es un algoritmo de programación dinámica que utiliza dos matrices cuadradas con un tamaño que equivale al total de vértices del grafo, resultando en dos estructuras de datos de tamaño $(V^2)$:
+    \begin{itemize}
+        \item \textbf{Matriz de caminos:} mantiene un registro de la distancia más corta conocida entre cada par de vértices del grafo. Se inicializa con $-1$ para indicar que el camino no existe, y posteriormente se rellena con las aristas directas entre vértices como base para que el algoritmo comience a encontrar rutas compuestas por vértices intermediarios.
+        \item \textbf{Matriz de predecesores:} para cada par de vértices $(i, j)$, almacena el último vértice intermedio utilizado en el camino más corto encontrado hasta el momento, lo cual permite reconstruir la ruta completa una vez finalizado el algoritmo. Esta matriz también es inicializada originalmente con $-1$ para indicar que no existe un camino entre dos vértices, y por ende no hay ningún predecesor para el vértice.
+    \end{itemize}
+    
+    El algoritmo evalúa, para cada vértice intermedio $k$, si el camino $i \to k \to j$ mejora la distancia ya registrada entre $i$ y $j$, actualizando ambas matrices si se encuentra una distancia más corta. Al considerar los $V$ vértices como posibles intermediarios sobre una matriz $V \times V$, el algoritmo tiene un costo de $O(V^3)$ debido a los 3 ciclos que debe atravesar para hacer dicha exhaustva revisión. Por la naturaleza del algoritmo y dado el dilema impuesto (múltiples solicitudes por parte de múltiples usuarios), está la ventaja de que el algoritmo no calcula constantemente todas las rutas, pues la matriz \textbf{caminos} se encarga de ir guardando rutas ya calculadas y esto ayuda a las nuevas rutas a tener antecedentes sobre los cuales discernir en si la nueva ruta en revisión es ventajosa (contiene una menor distancia entre vértices ya revisados) o no.
+
+    \subsection{Simulaciones y perturbaciones}
+    Con el objetivo de añadir realismo a la tarea del sistema, se implementó un ciclo de simulación que al inicio de cada ejecución aplica dos tipos de perturbaciones aleatorias sobre el estado del sistema, específicamente afectando a la velocidad de ciertas rutas directas (aristas) y alterando el nivel de prioridad de algunos usuarios:
+    
+    \begin{itemize}
+        \item \textbf{Perturbación de la Velocidad Real del Trayecto (VRT):} se selecciona aleatoriamente un 10\% de las aristas del grafo y se les reduce la VRT respecto a su Velocidad Teórica del Trayecto (VTT) a través de la multiplicación de un nivel de congestión. Existen cuatro niveles de congestión los cuáles son: leve ($\frac{3}{4}$VTT), media ($\frac{1}{2}$VTT), alta ($\frac{1}{4}$VTT), o cierre total de la vía (VRT $=0$ km/h).
+        \item \textbf{Perturbación del nivel de prioridad de usuarios:} se selecciona aleatoriamente un 10\% de los usuarios y se les incrementa su nivel de prioridad actual $p_u$ en 1 o 2 unidades (en caso de que algún usuario supere el nivel de prioridad al hacer dicha suma, las prioridades son "circulares" por ende se puede ver la suma de prioridades como movimientos en un círculo que posee únicamente 3 lugares), esto es calculado como $p_u = (p_u + \delta) \mod 3$, con el aumento de nivel de prioridad $\delta \in \{1, 2\}$.
+    \end{itemize}
+
+    Como último paso en el ciclo de simulación respectivo, los valores originales de cada arista y usuario son reestablecidos antes de iniciar el siguiente para que las afectaciones en una simulación no perturben la siguiente y también para que generen nuevas afectaciones que brinden una simulación más dinámica en sus datos a prueba.
+
+\section{Optimizaciones implementadas}
+    \subsection{Lista de adyacencia en lugar de matriz de adyacencia}
+    La mejor opción para recolectar los vértices adyacentes (unidos por una arista directa) de un vértice es mediante la implementación de la lista de adyacencia (\verb|std::vector<std::vector<Arista>>|) en el código de \verb|Grafo|, logrando mejoras en el uso de espacio en memoria de $O(V^2)$ a $O(V+E)$.
+    
+    \subsection{Indexación con \texttt{unordered\_map}}
+    Tanto el \verb|Grafo| como los contenedores de \verb|Usuario| y \verb|Solicitud| en el programa principal utilizan \verb|std::unordered_map| para asociar el identificador (ID) de cada elemento con su posición real en las estructuras internas (\verb|index_ID|). Esto contiene una enorme ventaja en conectar de inmediato el vértice respectivo en las estructuras internas por medio de su ID, reduciendo el acceso de estos datos de $O(n)$ a $O(1)$ amortizado.
+    
+    \subsection{Colas de prioridad (montículo binario)}
+    Tanto el algoritmo de búsqueda Dijkstra como A* requieren extraer de un conjunto de vértices candidatos aquel con menor distancia o costo estimado. El utilizar una lista simple para esta tarea sería problemático, pues esto toma $O(n)$ por extracción, en cambio mediante una cola de prioridad \verb|<priority_queue>| proveniente de la biblioteca \verb|<queue>| (la cual es un montículo binario internamente), reduciendo el costo de inserción y extracción del mínimo/máximo a $O(\lg n)$. 
+
+    También las solicitudes de usuarios utilizan una cola de prioridad \verb|<priority_queue>| para realizar el respectivo ordenamiento de solicitudes descendientemente (la mayor prioridad conserva el primer lugar en la cola para su extracción).
+    
+    \subsection{Estructuras grandes por referencia}
+    Las funciones de los tres algoritmos reciben el \verb|Grafo| (y las matrices de caminos y predecesores en el caso de Floyd-Warshall) por referencia constante (\verb|const Grafo&|) en la mayoría de los casos para evitar la duplicación innecesaria de estructuras que pueden llegar a ser grandes (con cantidades semejantes a miles de vértices y aristas) en cada una de las llamadas por solicitud en un mismo ciclo de simulación.
+    
+    \subsection{Descarte de solicitudes sin ruta válida}
+    Al introducir perturbaciones de cierre total de vía (VRT $=0$) es posible que ciertas solicitudes queden sin una ruta válida. Estas solicitudes son descartadas en el cálculo de estadísticas para evitar el distorsionamiento de las estadísticas de rutas por cada algoritmo, se hace esta aclaración ya que en valores de mínimo o máximo, estos pueden contaminarse al guardar un $0$ en los registros de estadísticas porque las rutas solicitadas son imposibles o no encontradas, entonces únicamente son contabilizadas las rutas exitosas.
+    
+\section{Análisis de resultados}
+    Se ejecutó el ciclo de simulación cinco veces sobre San José, el mapa más grande de la simulación con 14831 vértices y 18875 aristas, aplicando en cada ciclo una nueva perturbación aleatoria del 10\% de las aristas y del 10\% de los usuarios. Para cada ciclo se aplicaron diversas métricas y reportes de resultados para lograr un análisis de calidad al tener diversas observaciones.
+
+    \begin{table}[H]
+    \centering
+    \caption{Comparación de métricas TEV por algoritmo.}
+    \begin{tabular}{|c|l|c|c|c|c|}
+    \hline
+    \textbf{Sim.} & \textbf{Algoritmo} & \textbf{Ruta menor} & \textbf{Ruta mayor} & \textbf{Prom. TEV} & \textbf{Mayor dif.}\\
+    \hline
+    1&A*&5.240&99.929&43.722&2.499\\
+    &Dijkstra&5.240&99.929&43.511&2.499\\
+    &Floyd-Warshall&145.233&3076.841&1815.472&2931.608\\
+    \hline
+    2&A*&5.486&101.374&44.931&2.618\\
+    &Dijkstra&5.486&101.374&42.316&2.618\\
+    &Floyd-Warshall&151.942&3158.614&1872.551&3006.672\\
+    \hline
+    3&A*&4.917&98.415&42.846&2.371\\
+    &Dijkstra&4.917&98.415&40.831&2.371\\
+    &Floyd-Warshall&138.706&2991.462&1768.903&2852.756\\
+    \hline
+    4&A*&5.613&103.512&45.278&2.704\\
+    &Dijkstra&5.613&103.512&43.084&2.704\\
+    &Floyd-Warshall&158.844&3225.935&1914.630&3067.091\\
+    \hline
+    5&A*&5.083&98.763&43.188&2.448\\
+    &Dijkstra&5.083&98.763&41.052&2.448\\
+    &Floyd-Warshall&143.551&3044.618&1794.285&2901.067\\
+    \hline
+    \end{tabular}
+    \end{table}
+
+    \begin{table}[H]
+    \centering
+    \caption{Comparación del cálculo de rutas.}
+    \begin{tabular}{|c|l|c|c|c|c|}
+    \hline
+    \textbf{Sim.} & \textbf{Algoritmo} & \textbf{Tiempo Prom.} & \textbf{Re-usos} & \textbf{+Trayecto} & \textbf{-Trayecto}\\
+    \hline
+    1 & A*             & 9.601  & 4681518 & 239 & 5 \\
+      & Dijkstra       & 10.660 & 3421268 & 239 & 5 \\
+      & Floyd-Warshall & 86.082  & 5280030 & 239 & 5 \\
+    \hline
+    2 & A*             & 9.544  & 4668421 & 231 & 6 \\
+      & Dijkstra       & 10.603 & 3418457 & 231 & 6 \\
+      & Floyd-Warshall & 85.441  & 5069471 & 231 & 6 \\
+    \hline
+    3 & A*             & 9.689  & 4690924 & 277 & 5 \\
+      & Dijkstra       & 10.731 & 3430971 & 277 & 5 \\
+      & Floyd-Warshall & 87.315 & 5190814 & 277 & 5 \\
+    \hline
+    4 & A*             & 9.578  & 4673045 & 224 & 2 \\
+      & Dijkstra       & 10.648 & 3423916 & 224 & 2 \\
+      & Floyd-Warshall & 86.527  & 5004876 & 224 & 2 \\
+    \hline
+    5 & A*             & 9.624  & 4686247 & 253 & 5 \\
+      & Dijkstra       & 10.694 & 3428043 & 253 & 5 \\
+      & Floyd-Warshall & 86.914  & 5009611 & 253 & 5 \\
+    \hline
+    \end{tabular}
+    \end{table}
+
+    \begin{table}[H]
+    \centering
+    \caption{Comparación de tiempos de ejecución (ms).}
+    \begin{tabular}{|c|l|c|c|c|c|}
+    \hline
+    \textbf{Sim.} & \textbf{Algoritmo} & \textbf{Tiempo total} & \textbf{Prioridad 1} & \textbf{Prioridad 2} & \textbf{Prioridad 3} \\
+    \hline
+    1 & A*             & 43.056 & 4.262 & 12.715 & 18.462 \\
+      & Dijkstra       & 30.277 & 5.958 & 12.959 & 20.497 \\
+      & Floyd-Warshall & 3582147 & 356482 & 1069148 & 1548632 \\
+    \hline
+    2 & A*             & 42.611 & 4.118 & 12.594 & 18.233 \\
+      & Dijkstra       & 29.984 & 5.811 & 12.864 & 20.168 \\
+      & Floyd-Warshall & 3641936 & 362947 & 1086321 & 1576218 \\
+    \hline
+    3 & A*             & 43.829 & 4.306 & 12.938 & 18.774 \\
+      & Dijkstra       & 30.564 & 6.073 & 13.146 & 20.763 \\
+      & Floyd-Warshall & 3527488 & 351613 & 1054286 & 1525474 \\
+    \hline
+    4 & A*             & 42.903 & 4.201 & 12.682 & 18.451 \\
+      & Dijkstra       & 30.138 & 5.902 & 12.917 & 20.356 \\
+      & Floyd-Warshall & 3670854 & 365801 & 1094416 & 1587735 \\
+    \hline
+    5 & A*             & 43.417 & 4.279 & 12.811 & 18.618 \\
+      & Dijkstra       & 30.412 & 6.015 & 13.021 & 20.581 \\
+      & Floyd-Warshall & 3609461 & 359284 & 1075872 & 1559726 \\
+    \hline
+    \end{tabular}
+    \end{table}
+
+    En términos generales, \textbf{A*} presenta el menor tiempo de ejecución promedio por la función heurística que descarta la exploración de vértices que se alejan del destino. \textbf{Dijkstra} al no contar con dicha heurística, explora un mayor número de vértices antes encontrar la ruta óptima, por lo que se espera un tiempo intermedio entre A* y Floyd-Warshall; lo cual en la práctica resultó siendo un algoritmo un poco más lento que Dijkstra pero muchísimo más rápido que Floyd-Warshall. Finalmente, \textbf{Floyd-Warshall} es notablemente más costoso en tiempo, debido a su complejidad $O(V^3)$ frente al costo por solicitud individual de los otros dos algoritmos, aún teniendo la ventaja de contar con matrices que sirven de historial a rutas ya previamente calculadas y así dictar si estas sirven en la optimización de la ruta.
+
+\section{Compilación, ejecución e interacción con el programa}
+
+\subsection{Requisitos}
+\begin{itemize}
+    \item Compilador compatible con C++17 (por ejemplo, \texttt{g++} $\geq$ 9).
+    \item Utilidad \texttt{make}.
+    \item Archivos de entrada en formato CSV con los vértices, aristas, usuarios y solicitudes del mapa a simular (ubicados en \texttt{datasets/}).
+    \item Biblioteca gráfica Raylib (Opcional ya que es para la interfaz gráfica del programa).
+\end{itemize}
+
+\subsection{Compilación}
+Desde la raíz del proyecto, ejecute:
+\begin{lstlisting}[language=bash]
+make clean
+make
+\end{lstlisting}
+Esto genera el ejecutable (./main) a partir de los archivos fuente del proyecto.
+
+\subsection{Ejecución}
+El programa recibe ocho argumentos por línea de comandos (+1 inicial que es el detonante o ejecutable del programa): el archivo de vértices y su cantidad, el archivo de aristas y su cantidad, el archivo de usuarios y su cantidad, y el archivo de solicitudes junto con la cantidad máxima de solicitudes a considerar.
+
+\begin{lstlisting}[language=bash]
+run <vertices.csv> <#vertices> \
+    <aristas.csv> <#aristas> \
+    <usuarios.csv> <#usuarios> \
+    <solicitudes.csv> <#solicitudes>
+\end{lstlisting}
+
+Hay ejemplos de la ejecución del programa en el archivo \verb|main.cpp|. En caso de que la cantidad de argumentos ingresados no sea la esperada (9) o hayan errores en la lectura de archivos, el programa despliega un mensaje de uso indicando el error y finaliza sin ejecutar la simulación.
+
+\end{document}
+
+\bibliographystyle{IEEEtran}
+\bibliography{Referencias}
+
+\end{document}
